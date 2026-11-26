@@ -18,11 +18,17 @@ import {
   Check,
   Share2,
   Camera,
+  Bell,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useAuth } from '../../context/AuthContext';
-import { fetchReviewsByProductId, submitProductReview } from '../../services/api';
+import {
+  fetchReviewsByProductId,
+  submitProductReview,
+  subscribeRestockAlert,
+  getRestockAlertContact,
+} from '../../services/api';
 import { showToast } from '../common/Toast';
 import { handleImageError, DEFAULT_FALLBACK_IMAGE } from '../../utils/imageFallback';
 import { getProductShareUrl, copyToClipboard } from '../../utils/productRouting';
@@ -42,6 +48,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'info' | 'ingredients' | 'howTo' | 'reviews'>('info');
+  const [restockContact, setRestockContact] = useState('');
+  const [savedRestockContact, setSavedRestockContact] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (product) {
+      setSavedRestockContact(getRestockAlertContact(product.id));
+    }
+  }, [product]);
 
   const [reviews, setReviews] = useState<Review[]>([]);
   const [newRating, setNewRating] = useState(5);
@@ -1059,6 +1073,55 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                 </div>
               )}
             </div>
+
+            {/* Back-in-Stock Notify Me Box when Out of Stock */}
+            {isOutOfStock && (
+              <div
+                style={{
+                  marginBottom: '1rem',
+                  padding: '0.95rem 1.1rem',
+                  borderRadius: '16px',
+                  background: '#FFF8FA',
+                  border: '1px dashed #F48BA5',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.84rem', fontWeight: 700, color: '#C73D62', marginBottom: '0.45rem' }}>
+                  <Bell size={15} /> แจ้งเตือนฉันเมื่อสินค้ากลับมาเติมสต็อก
+                </div>
+                {savedRestockContact ? (
+                  <div style={{ fontSize: '0.78rem', color: '#059669', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <CheckCircle2 size={14} /> บันทึกช่องทางแจ้งเตือน ({savedRestockContact}) เรียบร้อยแล้วค่ะ
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <input
+                      type="text"
+                      placeholder="กรอกอีเมล / LINE ID / เบอร์โทร..."
+                      value={restockContact}
+                      onChange={(e) => setRestockContact(e.target.value)}
+                      className="form-input"
+                      style={{ flex: 1, minWidth: '170px', padding: '0.48rem 0.9rem', fontSize: '0.82rem', borderRadius: '9999px' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (subscribeRestockAlert(product.id, product.name, restockContact)) {
+                          setSavedRestockContact(restockContact.trim());
+                          setRestockContact('');
+                          showToast('บันทึกการแจ้งเตือนเมื่อสินค้าเติมสต็อกเรียบร้อยแล้วค่ะ ✨', 'success');
+                        } else {
+                          showToast('กรุณากรอกอีเมล LINE ID หรือเบอร์โทรศัพท์ค่ะ', 'error');
+                        }
+                      }}
+                      className="btn btn-primary btn-sm"
+                      style={{ borderRadius: '9999px', whiteSpace: 'nowrap' }}
+                    >
+                      รับแจ้งเตือน
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Bottom Actions: Quantity Stepper, Add to Cart, Wishlist */}
             <div

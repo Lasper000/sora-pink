@@ -4,6 +4,7 @@ import {
   fetchPromoCodes,
   getStoredPromoCodes,
   validatePromoCode,
+  hasUserRedeemedCode,
 } from '../services/api';
 import { getActiveSeasonalFestival } from '../utils/seasonalTheme';
 import { getEffectiveItemUnitPrice } from '../utils/cartMath';
@@ -34,7 +35,7 @@ interface CartContextType {
   applyPromoCode: (code: string) => { success: boolean; message: string };
   removePromoCode: () => void;
   collectedVouchers: string[];
-  collectVoucher: (code: string) => { success: boolean; message: string };
+  collectVoucher: (code: string, forceGrant?: boolean) => { success: boolean; message: string };
   isVoucherCollected: (code: string) => boolean;
   availableVouchers: PromoCode[];
 }
@@ -101,50 +102,78 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const syncCartFromSupabase = async () => {
       try {
+        let rows: any[] | null = null;
         const { data, error } = await supabase
           .from('cart_items')
-          .select('id, user_id, product_id, quantity, products(*)')
+          .select('id, user_id, product_id, quantity, selected_shade, products(*)')
           .eq('user_id', activeUserId);
-        if (error) return;
+
+        if (!error && data) {
+          rows = data;
+        } else {
+          // Graceful fallback if selected_shade column hasn't been migrated yet
+          const fallback = await supabase
+            .from('cart_items')
+            .select('id, user_id, product_id, quantity, products(*)')
+            .eq('user_id', activeUserId);
+          if (fallback.error) return;
+          rows = fallback.data || [];
+        }
+
+        const makeKey = (prodId: string, shade?: string) => `${prodId}::${(shade || '').trim()}`;
 
         setCart((prevLocal) => {
           const mergedMap = new Map<string, CartItem>();
-          prevLocal.forEach((li) => mergedMap.set(li.product_id, li));
+          prevLocal.forEach((li) => mergedMap.set(makeKey(li.product_id, li.selectedShade), li));
 
-          (data || []).forEach((row: any) => {
+          (rows || []).forEach((row: any) => {
             if (!row.products) return;
-            const existing = mergedMap.get(row.product_id);
+            const rowShade = (row.selected_shade || '').trim() || undefined;
+            const mapKey = makeKey(row.product_id, rowShade);
+            const existing = mergedMap.get(mapKey);
             const product = row.products as Product;
             const combinedQty = Math.min(
               Math.max(existing?.quantity || 0, row.quantity || 1),
               Math.max(1, product.stock_quantity)
             );
-            mergedMap.set(row.product_id, {
+            mergedMap.set(mapKey, {
               id: row.id || existing?.id || 'cart-' + Math.random().toString(36).substring(2, 9),
               user_id: activeUserId,
               product_id: row.product_id,
               quantity: combinedQty,
               product,
+              selectedShade: rowShade,
               bundleDiscountPercent: existing?.bundleDiscountPercent,
               bundleLabel: existing?.bundleLabel,
             });
           });
 
           const mergedList = Array.from(mergedMap.values());
-          // Push local-only items up to Supabase
-          const dbProductIds = new Set((data || []).map((r: any) => r.product_id));
+          // Push local-only items up to Supabase preserving selected_shade
+          const dbKeys = new Set((rows || []).map((r: any) => makeKey(r.product_id, r.selected_shade)));
           const toUpsert = prevLocal
-            .filter((li) => !dbProductIds.has(li.product_id) && UUID_REGEX.test(li.product_id))
+            .filter((li) => !dbKeys.has(makeKey(li.product_id, li.selectedShade)) && UUID_REGEX.test(li.product_id))
             .map((li) => ({
               user_id: activeUserId,
               product_id: li.product_id,
               quantity: li.quantity,
+              selected_shade: li.selectedShade || '',
             }));
           if (toUpsert.length > 0) {
             supabase
               .from('cart_items')
-              .upsert(toUpsert, { onConflict: 'user_id,product_id' })
-              .then();
+              .upsert(toUpsert, { onConflict: 'user_id,product_id,selected_shade' })
+              .then(({ error: upErr }) => {
+                if (upErr) {
+                  supabase
+                    .from('cart_items')
+                    .upsert(
+                      toUpsert.map(({ selected_shade: _s, ...rest }) => rest),
+                      { onConflict: 'user_id,product_id' }
+                    )
+                    .then();
+                }
+              });
           }
 
           return mergedList;
@@ -157,30 +186,52 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     syncCartFromSupabase();
   }, [isConfigured, user?.id]);
 
-  const syncCartItemToSupabase = (productId: string, quantity: number) => {
+  const syncCartItemToSupabase = (productId: string, quantity: number, selectedShade?: string) => {
     if (!isConfigured || !user?.id || !UUID_REGEX.test(productId)) return;
+    const cleanShade = (selectedShade || '').trim();
     if (quantity <= 0) {
       supabase
         .from('cart_items')
         .delete()
         .eq('user_id', user.id)
         .eq('product_id', productId)
-        .then();
+        .eq('selected_shade', cleanShade)
+        .then(({ error }) => {
+          if (error && !cleanShade) {
+            supabase.from('cart_items').delete().eq('user_id', user.id).eq('product_id', productId).then();
+          }
+        });
     } else {
       supabase
         .from('cart_items')
         .upsert(
-          { user_id: user.id, product_id: productId, quantity },
-          { onConflict: 'user_id,product_id' }
+          { user_id: user.id, product_id: productId, quantity, selected_shade: cleanShade },
+          { onConflict: 'user_id,product_id,selected_shade' }
         )
-        .then();
+        .then(({ error }) => {
+          if (error) {
+            supabase
+              .from('cart_items')
+              .upsert({ user_id: user.id, product_id: productId, quantity }, { onConflict: 'user_id,product_id' })
+              .then();
+          }
+        });
     }
   };
 
-  const collectVoucher = (code: string): { success: boolean; message: string } => {
+  const collectVoucher = (code: string, forceGrant = false): { success: boolean; message: string } => {
     const cleanCode = code.trim().toUpperCase();
+    const promoMeta = getStoredPromoCodes().find((p) => p.code.toUpperCase() === cleanCode);
+    if (!forceGrant && promoMeta?.pointsCost && promoMeta.pointsCost > 0 && !hasUserRedeemedCode(cleanCode, user?.id)) {
+      return {
+        success: false,
+        message: `โค้ด "${cleanCode}" ต้องใช้ ${promoMeta.pointsCost} Glow Points แลกที่หน้าสมาชิก SORA CLUB ค่ะ`,
+      };
+    }
     if (collectedVouchers.includes(cleanCode)) {
-      return { success: false, message: 'คุณเก็บคูปองนี้ไปแล้วค่ะ' };
+      return forceGrant
+        ? { success: true, message: `พร้อมใช้งานโค้ด "${cleanCode}" ในกระเป๋าแล้วค่ะ!` }
+        : { success: false, message: 'คุณเก็บคูปองนี้ไปแล้วค่ะ' };
     }
     const updated = [...collectedVouchers, cleanCode];
     setCollectedVouchers(updated);
@@ -264,7 +315,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const updated = [...cart];
       updated[existingIndex] = { ...updated[existingIndex], quantity: newQty, product };
       setCart(updated);
-      syncCartItemToSupabase(product.id, totalSameProductInCart + quantity);
+      syncCartItemToSupabase(product.id, newQty, cleanShade);
       return { success: true, message: `เพิ่ม "${product.name}${shadeLabel}" ในตะกร้าแล้ว (${newQty} ชิ้น)` };
     } else {
       const newItem: CartItem = {
@@ -275,7 +326,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         selectedShade: cleanShade,
       };
       setCart([...cart, newItem]);
-      syncCartItemToSupabase(product.id, totalSameProductInCart + quantity);
+      syncCartItemToSupabase(product.id, quantity, cleanShade);
       return { success: true, message: `เพิ่ม "${product.name}${shadeLabel}" ในตะกร้าแล้ว` };
     }
   };
@@ -369,7 +420,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     setCart(cart.map((i) => (i.id === item.id ? { ...i, quantity } : i)));
-    syncCartItemToSupabase(item.product_id, otherShadesQty + quantity);
+    syncCartItemToSupabase(item.product_id, quantity, item.selectedShade);
     return { success: true };
   };
 
@@ -378,10 +429,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!target) return;
     const remaining = cart.filter((item) => item.id !== target.id);
     setCart(remaining);
-    const remainingSameProdQty = remaining
-      .filter((i) => i.product_id === target.product_id)
-      .reduce((sum, i) => sum + i.quantity, 0);
-    syncCartItemToSupabase(target.product_id, remainingSameProdQty);
+    syncCartItemToSupabase(target.product_id, 0, target.selectedShade);
   };
 
   const clearCart = () => {

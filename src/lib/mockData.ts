@@ -2315,10 +2315,25 @@ export const INITIAL_REVIEWS: Review[] = [
 
 export const PROMO_CODES: PromoCode[] = [
   {
+    code: 'GLOWSHIP',
+    freeShipping: true,
+    minSpend: 0,
+    pointsCost: 50,
+    description: 'แลก 50 Glow Points รับสิทธิ์ส่งด่วนฟรีไม่มีขั้นต่ำ',
+  },
+  {
     code: 'GLOWVIP100',
     discountAmount: 100,
     minSpend: 500,
-    description: 'แลกคะแนนสะสม Glow Points ลดทันที ฿100 (เมื่อช้อปครบ ฿500)',
+    pointsCost: 100,
+    description: 'แลก 100 Glow Points ลดทันที ฿100 (เมื่อช้อปครบ ฿500)',
+  },
+  {
+    code: 'GLOWVIP250',
+    discountAmount: 250,
+    minSpend: 1000,
+    pointsCost: 250,
+    description: 'แลก 250 Glow Points ลดทันที ฿250 (เมื่อช้อปครบ ฿1,000)',
   },
   {
     code: 'SORAPINK15',
@@ -2330,12 +2345,14 @@ export const PROMO_CODES: PromoCode[] = [
     code: 'XMAS30',
     discountPercent: 30,
     minSpend: 700,
+    festivalId: 'christmas',
     description: 'ดีลคริสต์มาสและปีใหม่ ลด 30% เมื่อช้อปครบ ฿700',
   },
   {
     code: 'LOVE25',
     discountPercent: 25,
     minSpend: 600,
+    festivalId: 'valentines',
     description: 'ดีลวาเลนไทน์ ลด 25% เมื่อช้อปครบ ฿600',
   },
   {
@@ -2343,6 +2360,7 @@ export const PROMO_CODES: PromoCode[] = [
     freeShipping: true,
     discountAmount: 60,
     minSpend: 499,
+    festivalId: 'songkran',
     description: 'ต้อนรับสงกรานต์ ส่งฟรี + ลดเพิ่ม ฿60 เมื่อช้อปครบ ฿499',
   },
 {

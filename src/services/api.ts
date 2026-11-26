@@ -3,6 +3,7 @@
 // ============================================================================
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { INITIAL_CATEGORIES, INITIAL_PRODUCTS, INITIAL_REVIEWS, PROMO_CODES } from '../lib/mockData';
+import { getActiveSeasonalFestival } from '../utils/seasonalTheme';
 import type {
   Category,
   Product,
@@ -13,6 +14,7 @@ import type {
   CartItem,
   PromoCode,
   AdminNotificationConfig,
+  PointRedemptionRecord,
 } from '../types';
 
 const STORAGE_KEYS = {
@@ -24,7 +26,12 @@ const STORAGE_KEYS = {
   PROMO_CODES: 'sora_pink_promos_v1',
   PROMO_USER_USAGE: 'sora_pink_promo_usage_v1',
   NOTIFICATION_CONFIG: 'sora_pink_notify_config_v1',
+  POINT_REDEMPTIONS: 'sora_pink_point_redemptions_v1',
+  RECENTLY_VIEWED: 'sora_pink_recently_viewed_v1',
+  RESTOCK_ALERTS: 'sora_pink_restock_alerts_v1',
 };
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const getEffectiveCartUnitPrice = (item: CartItem): number => {
   const base = item.product.discount_price ?? item.product.price;
@@ -134,13 +141,34 @@ const hydrateOrderSlips = async (orders: Order[]): Promise<Order[]> => {
 };
 
 // ----------------------------------------------------------------------------
-// Local Storage Helper Initialization
+// Local Storage Helper Initialization (with SSR / Node In-Memory Fallback)
 // ----------------------------------------------------------------------------
+const memoryFallbackStore = new Map<string, string>();
+
+const readStorageItem = (key: string): string | null => {
+  if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
+    return localStorage.getItem(key);
+  }
+  return memoryFallbackStore.get(key) ?? null;
+};
+
+const writeStorageItem = (key: string, value: string): void => {
+  if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+    localStorage.setItem(key, value);
+    return;
+  }
+  memoryFallbackStore.set(key, value);
+};
+
+export const clearApiMemoryStore = (): void => {
+  memoryFallbackStore.clear();
+};
+
 const getStoredData = <T>(key: string, defaultVal: T): T => {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = readStorageItem(key);
     if (!raw) {
-      localStorage.setItem(key, JSON.stringify(defaultVal));
+      writeStorageItem(key, JSON.stringify(defaultVal));
       return defaultVal;
     }
     return JSON.parse(raw);
@@ -151,7 +179,7 @@ const getStoredData = <T>(key: string, defaultVal: T): T => {
 
 const setStoredData = <T>(key: string, val: T): void => {
   try {
-    localStorage.setItem(key, JSON.stringify(val));
+    writeStorageItem(key, JSON.stringify(val));
   } catch (err) {
     console.error('LocalStorage write error:', err);
   }
@@ -491,6 +519,7 @@ export const placeNewOrder = async (
   }));
 
   // Upload slip image to private Supabase Storage bucket ('order-slips') if connected
+  const dbUserId = userId && UUID_REGEX.test(userId) ? userId : null;
   let dbSlipRef = slipUrl || null;
   let displaySlipUrl = slipUrl || null;
   if (isSupabaseConfigured() && slipUrl && slipUrl.startsWith('data:image/')) {
@@ -498,17 +527,20 @@ export const placeNewOrder = async (
       const res = await fetch(slipUrl);
       const blob = await res.blob();
       const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
-      const filePath = `${userId || 'guest'}/${orderId}-${Date.now()}.${ext}`;
+      const folder = dbUserId || 'guest';
+      const filePath = `${folder}/${orderId}-${Date.now()}.${ext}`;
       const { error: uploadErr } = await supabase.storage
         .from('order-slips')
         .upload(filePath, blob, { contentType: blob.type, upsert: true });
       if (!uploadErr) {
         dbSlipRef = `${PRIVATE_SLIP_PREFIX}${filePath}`;
-        const { data: signedData } = await supabase.storage
-          .from('order-slips')
-          .createSignedUrl(filePath, 3600);
-        if (signedData?.signedUrl) {
-          displaySlipUrl = signedData.signedUrl;
+        if (dbUserId) {
+          const { data: signedData } = await supabase.storage
+            .from('order-slips')
+            .createSignedUrl(filePath, 3600);
+          if (signedData?.signedUrl) {
+            displaySlipUrl = signedData.signedUrl;
+          }
         }
       }
     } catch {
@@ -534,8 +566,8 @@ export const placeNewOrder = async (
     items: orderItems,
   };
 
-  // If Supabase is connected and authenticated (non-demo/guest), prefer Server-Verified RPC first
-  if (isSupabaseConfigured() && userId && !userId.startsWith('guest-') && !userId.startsWith('usr-')) {
+  // Sync to Supabase for both authenticated members and real Guest Checkout (skip mock demo 'usr-*' profiles)
+  if (isSupabaseConfigured() && (!userId || !userId.startsWith('usr-'))) {
     try {
       const rpcItems = items.map((item) => ({
         product_id: item.product_id,
@@ -556,9 +588,9 @@ export const placeNewOrder = async (
         orderData.id = String(rpcOrderId);
         orderData.items = orderItems.map((oi) => ({ ...oi, order_id: String(rpcOrderId) }));
       } else {
-        // Graceful fallback to direct insert if RPC hasn't been deployed on live Supabase yet
+        // Graceful fallback to direct insert if RPC hasn't been updated for guests on live Supabase yet
         const basePayload: any = {
-          user_id: userId,
+          user_id: dbUserId,
           total_amount: totalAmount,
           discount_amount: discountAmount,
           shipping_fee: shippingFee,
@@ -689,6 +721,74 @@ export const fetchOrders = async (userId?: string): Promise<Order[]> => {
   }
 
   return hydrateOrderSlips(matchingLocalOrders);
+};
+
+/**
+ * PDPA-Safe Quick Order Tracking Lookup by Order ID + Phone Number (works for Guest & LINE/IG shoppers)
+ */
+export const lookupOrderByIdAndPhone = async (
+  orderQuery: string,
+  phoneQuery: string
+): Promise<Order | null> => {
+  const cleanOrder = orderQuery.trim().replace(/^#/, '').toLowerCase();
+  const cleanOrderHex = cleanOrder.replace(/[^a-z0-9]/g, '');
+  const cleanPhone = phoneQuery.replace(/\D/g, '');
+
+  if (cleanOrderHex.length < 4 || cleanPhone.length < 9) {
+    return null;
+  }
+
+  const allProducts = getStoredData<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+  const prodMap = new Map(allProducts.map((p) => [p.id, p]));
+
+  // 1. Check local browser orders first (handles guest-user & offline demo orders)
+  const localOrders = getStoredData<Order[]>(STORAGE_KEYS.ORDERS, []);
+  const localMatch = localOrders.find((o) => {
+    const idLower = o.id.toLowerCase();
+    const idHex = idLower.replace(/[^a-z0-9]/g, '');
+    const idMatches = idLower === cleanOrder || idHex.endsWith(cleanOrderHex);
+    const phoneDigits = (o.shipping_address?.phone || '').replace(/\D/g, '');
+    return idMatches && phoneDigits === cleanPhone;
+  });
+
+  if (localMatch) {
+    return {
+      ...localMatch,
+      slip_url: null,
+      shipping_address: {
+        ...localMatch.shipping_address,
+        address: 'ซ่อนรายละเอียดบ้านเลขที่เพื่อความปลอดภัยส่วนบุคคล (PDPA)',
+      },
+      items: (localMatch.items || []).map((it) => ({
+        ...it,
+        product: it.product || prodMap.get(it.product_id),
+      })),
+    };
+  }
+
+  // 2. Query Supabase via PDPA-safe SECURITY DEFINER RPC
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase.rpc('lookup_order_by_phone', {
+        p_order_query: cleanOrder,
+        p_phone_query: cleanPhone,
+      });
+      if (!error && data) {
+        const orderObj = data as Order;
+        return {
+          ...orderObj,
+          items: (orderObj.items || []).map((it) => ({
+            ...it,
+            product: it.product || prodMap.get(it.product_id),
+          })),
+        };
+      }
+    } catch (err) {
+      console.warn('Supabase lookup_order_by_phone note:', err);
+    }
+  }
+
+  return null;
 };
 
 /**
@@ -886,22 +986,14 @@ export const adminUpdateOrderStatus = async (
     }
   }
 
-  // If status transitions to cancelled, restore stock for items back into store inventory
+  // If status transitions to cancelled, restore stock in local cache
+  // (Note: On Supabase, trigger_restore_stock_on_cancel restores DB stock atomically when orders.order_status -> 'cancelled')
   if (status === 'cancelled' && targetOrder && targetOrder.order_status !== 'cancelled' && targetOrder.items) {
     const currentProducts = getStoredData<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
     const restoredProducts = currentProducts.map((p) => {
       const returnedItem = targetOrder.items?.find((i) => i.product_id === p.id);
       if (returnedItem) {
         const restoredStock = p.stock_quantity + returnedItem.quantity;
-        if (isSupabaseConfigured()) {
-          supabase
-            .from('products')
-            .update({ stock_quantity: restoredStock })
-            .eq('id', p.id)
-            .then(({ error }) => {
-              if (error) console.warn('Supabase restore stock error:', error.message);
-            });
-        }
         return {
           ...p,
           stock_quantity: restoredStock,
@@ -1071,16 +1163,71 @@ const mapPromoToDb = (promo: PromoCode) => ({
   is_active: promo.isActive !== false,
 });
 
-export const getStoredPromoCodes = (): PromoCode[] => {
+const SEASONAL_PROMO_MAP: Record<string, string> = {
+  SPOOKY31: 'halloween',
+  BOO80: 'halloween',
+  XMAS30: 'christmas',
+  LOVE25: 'valentines',
+  SONGKRAN: 'songkran',
+};
+
+const DEFAULT_PROMO_META = new Map<string, Partial<PromoCode>>(
+  PROMO_CODES.map((p) => [
+    p.code.toUpperCase(),
+    {
+      festivalId: p.festivalId || SEASONAL_PROMO_MAP[p.code.toUpperCase()],
+      pointsCost: p.pointsCost,
+      onePerUser: p.onePerUser || p.code.toUpperCase() === 'WELCOMEPINK',
+    },
+  ])
+);
+
+const enrichPromoMeta = (p: PromoCode): PromoCode => {
+  const baseMeta = DEFAULT_PROMO_META.get(p.code.toUpperCase());
+  if (!baseMeta) return p;
+  return {
+    ...p,
+    festivalId: p.festivalId ?? baseMeta.festivalId,
+    pointsCost: p.pointsCost ?? baseMeta.pointsCost,
+    onePerUser: p.onePerUser ?? baseMeta.onePerUser,
+  };
+};
+
+export const isPromoSeasonallyActive = (promo: PromoCode, now: Date = new Date()): boolean => {
+  if (!promo.festivalId) return true;
+  const activeFestival = getActiveSeasonalFestival(now);
+  return activeFestival?.id === promo.festivalId;
+};
+
+/** Returns ALL promo codes (including off-season festival codes) for Admin Dashboard */
+export const getAllPromoCodesAdmin = (): PromoCode[] => {
   const stored = getStoredData<PromoCode[]>(STORAGE_KEYS.PROMO_CODES, PROMO_CODES);
   const map = new Map<string, PromoCode>();
-  PROMO_CODES.forEach((p) => map.set(p.code.toUpperCase(), p));
-  stored.forEach((p) => map.set(p.code.toUpperCase(), p));
+  PROMO_CODES.forEach((p) => map.set(p.code.toUpperCase(), enrichPromoMeta(p)));
+  stored.forEach((p) => {
+    const codeKey = p.code.toUpperCase();
+    const def = PROMO_CODES.find((d) => d.code.toUpperCase() === codeKey);
+    // Keep updated default descriptions/pointsCost/festivalId while preserving usedCount/admin edits
+    map.set(
+      codeKey,
+      enrichPromoMeta({
+        ...def,
+        ...p,
+        festivalId: p.festivalId ?? def?.festivalId,
+        pointsCost: p.pointsCost ?? def?.pointsCost,
+      })
+    );
+  });
   return Array.from(map.values());
 };
 
-export const fetchPromoCodes = async (): Promise<PromoCode[]> => {
-  const localPromos = getStoredPromoCodes();
+/** Returns customer-facing promo codes filtered by active seasonal calendar */
+export const getStoredPromoCodes = (): PromoCode[] => {
+  return getAllPromoCodesAdmin().filter((p) => p.isActive !== false && isPromoSeasonallyActive(p));
+};
+
+export const fetchPromoCodes = async (includeOffSeason = false): Promise<PromoCode[]> => {
+  const allLocal = getAllPromoCodesAdmin();
   if (isSupabaseConfigured()) {
     try {
       const { data, error } = await supabase
@@ -1089,9 +1236,9 @@ export const fetchPromoCodes = async (): Promise<PromoCode[]> => {
         .order('created_at', { ascending: false });
       if (!error && data && data.length > 0) {
         const map = new Map<string, PromoCode>();
-        localPromos.forEach((p) => map.set(p.code.toUpperCase(), p));
+        allLocal.forEach((p) => map.set(p.code.toUpperCase(), p));
         data.forEach((row: any) => {
-          const mapped = mapPromoFromDb(row);
+          const mapped = enrichPromoMeta(mapPromoFromDb(row));
           map.set(mapped.code, mapped);
         });
         const merged = Array.from(map.values());
@@ -1099,13 +1246,124 @@ export const fetchPromoCodes = async (): Promise<PromoCode[]> => {
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new Event('sora-promos-updated'));
         }
-        return merged;
+        return includeOffSeason
+          ? merged
+          : merged.filter((p) => p.isActive !== false && isPromoSeasonallyActive(p));
       }
     } catch {
       // Graceful fallback when promo_codes table isn't migrated yet
     }
   }
-  return localPromos;
+  return includeOffSeason
+    ? allLocal
+    : allLocal.filter((p) => p.isActive !== false && isPromoSeasonallyActive(p));
+};
+
+// ----------------------------------------------------------------------------
+// Glow Points Redemption Ledger & Recently Viewed / Restock Alerts
+// ----------------------------------------------------------------------------
+export const getUserRedemptions = (userId?: string): PointRedemptionRecord[] => {
+  if (!userId) return [];
+  const all = getStoredData<PointRedemptionRecord[]>(STORAGE_KEYS.POINT_REDEMPTIONS, []);
+  return all.filter((r) => r.userId === userId);
+};
+
+export const getTotalPointsRedeemed = (userId?: string): number => {
+  return getUserRedemptions(userId).reduce((sum, r) => sum + (r.pointsSpent || 0), 0);
+};
+
+export const hasUserRedeemedCode = (code: string, userId?: string): boolean => {
+  if (!userId) return false;
+  const cleanCode = code.trim().toUpperCase();
+  const redemptions = getUserRedemptions(userId).filter((r) => r.code.toUpperCase() === cleanCode);
+  if (redemptions.length === 0) return false;
+  const usageMap = getStoredData<Record<string, string[]>>(STORAGE_KEYS.PROMO_USER_USAGE, {});
+  const usedCountForCode = (usageMap[userId] || []).filter((c) => c === cleanCode).length;
+  return redemptions.length > usedCountForCode;
+};
+
+export const redeemPointsForPromo = (
+  userId: string | undefined,
+  promo: PromoCode,
+  availableNetPoints: number
+): { success: boolean; message: string; record?: PointRedemptionRecord } => {
+  if (!userId) {
+    return { success: false, message: 'กรุณาเข้าสู่ระบบสมาชิกก่อนแลกคะแนนสะสมค่ะ' };
+  }
+  const cost = promo.pointsCost || 0;
+  if (cost <= 0) {
+    return { success: false, message: 'คูปองนี้ไม่ต้องใช้คะแนนแลก สามารถกดเก็บได้เลยค่ะ' };
+  }
+  if (hasUserRedeemedCode(promo.code, userId)) {
+    return { success: false, message: `คุณแลกโค้ด "${promo.code}" ไว้ในกระเป๋าแล้ว สามารถกดใช้งานในตะกร้าได้เลยค่ะ` };
+  }
+  if (availableNetPoints < cost) {
+    return {
+      success: false,
+      message: `คะแนนสะสมไม่เพียงพอ (ต้องใช้ ${cost} คะแนน • คุณมี ${availableNetPoints} คะแนน)`,
+    };
+  }
+
+  const record: PointRedemptionRecord = {
+    id: 'rdm-' + Date.now(),
+    userId,
+    code: promo.code.toUpperCase(),
+    title: promo.description,
+    pointsSpent: cost,
+    redeemedAt: new Date().toISOString(),
+  };
+
+  const all = getStoredData<PointRedemptionRecord[]>(STORAGE_KEYS.POINT_REDEMPTIONS, []);
+  setStoredData(STORAGE_KEYS.POINT_REDEMPTIONS, [record, ...all]);
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('sora-points-updated'));
+  }
+
+  return {
+    success: true,
+    message: `แลก ${cost} Glow Points รับโค้ด "${promo.code}" เข้ากระเป๋าเรียบร้อยแล้วค่ะ! ✨`,
+    record,
+  };
+};
+
+export const recordRecentlyViewed = (productId: string): void => {
+  if (!productId) return;
+  const current = getStoredData<string[]>(STORAGE_KEYS.RECENTLY_VIEWED, []);
+  const next = [productId, ...current.filter((id) => id !== productId)].slice(0, 8);
+  setStoredData(STORAGE_KEYS.RECENTLY_VIEWED, next);
+};
+
+export const getRecentlyViewedIds = (): string[] => {
+  return getStoredData<string[]>(STORAGE_KEYS.RECENTLY_VIEWED, []);
+};
+
+export interface RestockAlertEntry {
+  productId: string;
+  productName: string;
+  contact: string;
+  createdAt: string;
+}
+
+export const subscribeRestockAlert = (
+  productId: string,
+  productName: string,
+  contact: string
+): boolean => {
+  const clean = contact.trim();
+  if (!clean) return false;
+  const list = getStoredData<RestockAlertEntry[]>(STORAGE_KEYS.RESTOCK_ALERTS, []);
+  const filtered = list.filter((item) => item.productId !== productId);
+  setStoredData(STORAGE_KEYS.RESTOCK_ALERTS, [
+    { productId, productName, contact: clean, createdAt: new Date().toISOString() },
+    ...filtered,
+  ]);
+  return true;
+};
+
+export const getRestockAlertContact = (productId: string): string | null => {
+  const list = getStoredData<RestockAlertEntry[]>(STORAGE_KEYS.RESTOCK_ALERTS, []);
+  return list.find((item) => item.productId === productId)?.contact || null;
 };
 
 export const hasUserUsedPromo = (code: string, userId?: string): boolean => {
@@ -1123,6 +1381,15 @@ export const validatePromoCode = (
 ): { valid: boolean; reason?: string } => {
   if (!promo || promo.isActive === false) {
     return { valid: false, reason: 'โค้ดส่วนลดไม่ถูกต้องหรือถูกปิดใช้งานแล้วค่ะ' };
+  }
+  if (!isPromoSeasonallyActive(promo)) {
+    return { valid: false, reason: `โค้ด "${promo.code}" เป็นโปรโมชันเฉพาะช่วงเทศกาล ขณะนี้ยังไม่เปิดใช้งานค่ะ` };
+  }
+  if (promo.pointsCost && promo.pointsCost > 0 && !hasUserRedeemedCode(promo.code, userId)) {
+    return {
+      valid: false,
+      reason: `โค้ด "${promo.code}" ต้องใช้ ${promo.pointsCost} Glow Points แลกรับสิทธิ์ในหน้า SORA CLUB ก่อนใช้งานค่ะ`,
+    };
   }
   if (promo.expiresAt) {
     const expMs = new Date(promo.expiresAt).getTime();
@@ -1147,7 +1414,7 @@ export const validatePromoCode = (
 
 export const incrementPromoUsage = async (code: string, userId?: string): Promise<void> => {
   const cleanCode = code.trim().toUpperCase();
-  const current = getStoredPromoCodes();
+  const current = getAllPromoCodesAdmin();
   let nextCount = 1;
   const nextList = current.map((p) => {
     if (p.code.toUpperCase() === cleanCode) {
@@ -1161,10 +1428,9 @@ export const incrementPromoUsage = async (code: string, userId?: string): Promis
   const usageMap = getStoredData<Record<string, string[]>>(STORAGE_KEYS.PROMO_USER_USAGE, {});
   const actorKey = userId && !userId.startsWith('guest-') ? userId : 'guest-browser';
   const prevUsed = usageMap[actorKey] || [];
-  if (!prevUsed.includes(cleanCode)) {
-    usageMap[actorKey] = [...prevUsed, cleanCode];
-    setStoredData(STORAGE_KEYS.PROMO_USER_USAGE, usageMap);
-  }
+  // Append occurrence so multi-redemption point vouchers count accurately
+  usageMap[actorKey] = [...prevUsed, cleanCode];
+  setStoredData(STORAGE_KEYS.PROMO_USER_USAGE, usageMap);
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('sora-promos-updated'));
@@ -1183,7 +1449,7 @@ export const incrementPromoUsage = async (code: string, userId?: string): Promis
 };
 
 export const adminSavePromoCode = (promo: PromoCode): PromoCode[] => {
-  const current = getStoredPromoCodes();
+  const current = getAllPromoCodesAdmin();
   const cleanCode = promo.code.trim().toUpperCase();
   const updatedPromo: PromoCode = {
     ...promo,
@@ -1216,7 +1482,7 @@ export const adminSavePromoCode = (promo: PromoCode): PromoCode[] => {
 };
 
 export const adminDeletePromoCode = (code: string): PromoCode[] => {
-  const current = getStoredPromoCodes();
+  const current = getAllPromoCodesAdmin();
   const cleanCode = code.trim().toUpperCase();
   const nextList = current.filter((p) => p.code.toUpperCase() !== cleanCode);
   setStoredData(STORAGE_KEYS.PROMO_CODES, nextList);
@@ -1259,6 +1525,42 @@ export const sendOrderNotificationAlert = async (
   order: Order,
   isTest = false
 ): Promise<{ sent: boolean; message: string }> => {
+  // 1. Primary Production Path: Serverless Endpoint (/api/notify-order) using secure Server Env Vars
+  try {
+    const serverRes = await fetch('/api/notify-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        isTest,
+        order: {
+          id: order.id,
+          total_amount: order.total_amount,
+          payment_method: order.payment_method,
+          has_slip: Boolean(order.slip_url),
+          shipping_address: order.shipping_address,
+          items: (order.items || []).map((i) => ({
+            product_id: i.product_id,
+            quantity: i.quantity,
+            selected_shade: i.selected_shade,
+            product: i.product ? { name: i.product.name } : undefined,
+          })),
+        },
+      }),
+    });
+    if (serverRes.ok) {
+      const data = await serverRes.json();
+      if (data?.sent) {
+        return { sent: true, message: data.message || 'ส่งแจ้งเตือนออเดอร์ผ่านเซิร์ฟเวอร์สำเร็จแล้วค่ะ!' };
+      }
+      if (data?.serverConfigured && !data?.sent) {
+        return { sent: false, message: data.message || 'เซิร์ฟเวอร์ส่งแจ้งเตือนไม่สำเร็จ' };
+      }
+    }
+  } catch {
+    // Graceful fallback in local Vite dev mode when /api/notify-order is not mounted
+  }
+
+  // 2. Local Fallback (for local dev / admin browser test)
   const config = getNotificationConfig();
   if (!config.enabled && !isTest) {
     return { sent: false, message: 'ระบบแจ้งเตือนปิดอยู่' };

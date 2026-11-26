@@ -8,6 +8,7 @@ interface ProductFilterProps {
   onFilterChange: (updated: Partial<FilterState>) => void;
   onResetFilters: () => void;
   totalResults: number;
+  maxPrice?: number;
 }
 
 const ALL_SKIN_TYPES: SkinType[] = ['ผิวมัน', 'ผิวแห้ง', 'ผิวผสม', 'ผิวแพ้ง่าย', 'ทุกสภาพผิว'];
@@ -19,7 +20,9 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
   onFilterChange,
   onResetFilters,
   totalResults,
+  maxPrice = 1500,
 }) => {
+  const effectiveMaxPrice = Math.max(1500, maxPrice);
   const toggleSkinType = (st: string) => {
     const exists = filters.skinTypes.includes(st);
     const updated = exists
@@ -41,7 +44,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
     filters.skinTypes.length > 0 ||
     filters.skinConcerns.length > 0 ||
     filters.minRating > 0 ||
-    filters.priceRange[1] < 1500 ||
+    filters.priceRange[1] < effectiveMaxPrice ||
     filters.searchQuery !== '';
 
   return (
@@ -170,14 +173,14 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             <input
               type="range"
               min="200"
-              max="1500"
+              max={effectiveMaxPrice}
               step="50"
-              value={filters.priceRange[1]}
+              value={Math.min(filters.priceRange[1], effectiveMaxPrice)}
               onChange={(e) => onFilterChange({ priceRange: [0, Number(e.target.value)] })}
               style={{ accentColor: '#DF5E7E', width: '120px' }}
             />
             <span style={{ fontWeight: 600, color: '#C73D62' }}>
-              สูงสุด ฿{filters.priceRange[1].toLocaleString()}
+              สูงสุด ฿{Math.min(filters.priceRange[1], effectiveMaxPrice).toLocaleString()}
             </span>
           </div>
 

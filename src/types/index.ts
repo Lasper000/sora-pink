@@ -153,6 +153,19 @@ export interface PromoCode {
   usedCount?: number;
   onePerUser?: boolean;
   isActive?: boolean;
+  /** Restricts promo visibility/validity to an active seasonal festival id unless overridden by admin */
+  festivalId?: string;
+  /** Glow Points required to unlock/redeem this reward voucher */
+  pointsCost?: number;
+}
+
+export interface PointRedemptionRecord {
+  id: string;
+  userId: string;
+  code: string;
+  title: string;
+  pointsSpent: number;
+  redeemedAt: string;
 }
 
 export interface FilterState {

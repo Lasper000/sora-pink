@@ -349,10 +349,23 @@ CREATE INDEX IF NOT EXISTS idx_order_items_product ON public.order_items(product
 -- SUPABASE STORAGE CONFIGURATION & SERVER-SIDE COMMERCE RPCS
 -- ============================================================================
 -- Migration safety: Shade/Variant columns for cart_items and order_items
-ALTER TABLE public.cart_items ADD COLUMN IF NOT EXISTS selected_shade VARCHAR(80);
+ALTER TABLE public.cart_items ADD COLUMN IF NOT EXISTS selected_shade VARCHAR(80) NOT NULL DEFAULT '';
+UPDATE public.cart_items SET selected_shade = '' WHERE selected_shade IS NULL;
+ALTER TABLE public.cart_items ALTER COLUMN selected_shade SET DEFAULT '';
+ALTER TABLE public.cart_items DROP CONSTRAINT IF EXISTS cart_items_user_id_product_id_key;
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'cart_items_user_product_shade_key'
+    ) THEN
+        ALTER TABLE public.cart_items
+            ADD CONSTRAINT cart_items_user_product_shade_key UNIQUE (user_id, product_id, selected_shade);
+    END IF;
+END $$;
+
 ALTER TABLE public.order_items ADD COLUMN IF NOT EXISTS selected_shade VARCHAR(80);
 
--- Server-Side Verified Order Placement RPC (prevents client price/promo tampering)
+-- Server-Side Verified Order Placement RPC (supports both Members & Guest Checkout safely)
 CREATE OR REPLACE FUNCTION public.place_verified_order(
     p_items JSONB,
     p_shipping_address JSONB,
@@ -379,10 +392,6 @@ DECLARE
     v_promo RECORD;
     v_order_id UUID;
 BEGIN
-    IF v_user_id IS NULL THEN
-        RAISE EXCEPTION 'Authentication required';
-    END IF;
-
     IF p_items IS NULL OR jsonb_array_length(p_items) = 0 THEN
         RAISE EXCEPTION 'Order items cannot be empty';
     END IF;
@@ -494,7 +503,6 @@ SET search_path = public
 AS $$
 DECLARE
     v_order RECORD;
-    v_item RECORD;
 BEGIN
     SELECT * INTO v_order
     FROM public.orders
@@ -513,18 +521,88 @@ BEGIN
         RAISE EXCEPTION 'Only pending orders can be cancelled by customer';
     END IF;
 
+    -- Note: trigger_restore_stock_on_cancel on public.orders restores stock atomically upon status -> 'cancelled'
     UPDATE public.orders
     SET order_status = 'cancelled', payment_status = 'failed', updated_at = NOW()
     WHERE id = p_order_id;
 
-    FOR v_item IN SELECT product_id, quantity FROM public.order_items WHERE order_id = p_order_id
-    LOOP
-        UPDATE public.products
-        SET stock_quantity = stock_quantity + v_item.quantity, updated_at = NOW()
-        WHERE id = v_item.product_id;
-    END LOOP;
-
     RETURN TRUE;
+END;
+$$;
+
+-- PDPA-Safe Quick Order Tracking Lookup RPC (requires BOTH Order ID match + Phone match; hides slip_url & street address)
+CREATE OR REPLACE FUNCTION public.lookup_order_by_phone(
+    p_order_query TEXT,
+    p_phone_query TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_clean_query TEXT := LOWER(REGEXP_REPLACE(COALESCE(p_order_query, ''), '[^a-zA-Z0-9-]', '', 'g'));
+    v_clean_phone TEXT := REGEXP_REPLACE(COALESCE(p_phone_query, ''), '[^0-9]', '', 'g');
+    v_order RECORD;
+    v_items JSONB;
+BEGIN
+    IF LENGTH(v_clean_query) < 4 OR LENGTH(v_clean_phone) < 9 THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT o.* INTO v_order
+    FROM public.orders o
+    WHERE (
+        LOWER(o.id::TEXT) = v_clean_query
+        OR RIGHT(REPLACE(LOWER(o.id::TEXT), '-', ''), LENGTH(REPLACE(v_clean_query, '-', ''))) = REPLACE(v_clean_query, '-', '')
+    )
+    AND REGEXP_REPLACE(COALESCE(o.shipping_address->>'phone', ''), '[^0-9]', '', 'g') = v_clean_phone
+    ORDER BY o.created_at DESC
+    LIMIT 1;
+
+    IF NOT FOUND THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT COALESCE(
+        jsonb_agg(
+            jsonb_build_object(
+                'id', oi.id,
+                'order_id', oi.order_id,
+                'product_id', oi.product_id,
+                'quantity', oi.quantity,
+                'price_at_purchase', oi.price_at_purchase,
+                'selected_shade', oi.selected_shade
+            )
+        ),
+        '[]'::JSONB
+    )
+    INTO v_items
+    FROM public.order_items oi
+    WHERE oi.order_id = v_order.id;
+
+    RETURN jsonb_build_object(
+        'id', v_order.id,
+        'total_amount', v_order.total_amount,
+        'discount_amount', v_order.discount_amount,
+        'shipping_fee', v_order.shipping_fee,
+        'payment_method', v_order.payment_method,
+        'payment_status', v_order.payment_status,
+        'order_status', v_order.order_status,
+        'tracking_number', v_order.tracking_number,
+        'admin_verified', v_order.admin_verified,
+        'verified_at', v_order.verified_at,
+        'created_at', v_order.created_at,
+        'updated_at', v_order.updated_at,
+        'shipping_address', jsonb_build_object(
+            'fullName', COALESCE(v_order.shipping_address->>'fullName', 'ลูกค้า Sora Pink'),
+            'phone', COALESCE(v_order.shipping_address->>'phone', ''),
+            'address', 'ซ่อนรายละเอียดบ้านเลขที่เพื่อความปลอดภัยส่วนบุคคล (PDPA)',
+            'province', COALESCE(v_order.shipping_address->>'province', ''),
+            'postalCode', COALESCE(v_order.shipping_address->>'postalCode', '')
+        ),
+        'items', v_items
+    );
 END;
 $$;
 
@@ -561,7 +639,9 @@ DROP POLICY IF EXISTS "Authenticated users upload own order-slips" ON storage.ob
 CREATE POLICY "Authenticated users upload own order-slips" ON storage.objects
     FOR INSERT WITH CHECK (
         bucket_id = 'order-slips' AND (
-            (storage.foldername(name))[1] = auth.uid()::text OR public.is_admin()
+            (auth.uid() IS NOT NULL AND (storage.foldername(name))[1] = auth.uid()::text)
+            OR (auth.uid() IS NULL AND (storage.foldername(name))[1] = 'guest')
+            OR public.is_admin()
         )
     );
 

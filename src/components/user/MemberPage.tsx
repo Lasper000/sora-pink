@@ -23,11 +23,21 @@ import {
   ShieldCheck,
   Star,
   Clock,
+  RotateCcw,
+  Search,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { fetchOrders, customerCancelOrder } from '../../services/api';
+import {
+  fetchOrders,
+  customerCancelOrder,
+  getUserRedemptions,
+  getTotalPointsRedeemed,
+  hasUserRedeemedCode,
+  redeemPointsForPromo,
+  lookupOrderByIdAndPhone,
+} from '../../services/api';
 import { showToast } from '../common/Toast';
 import { handleImageError, DEFAULT_FALLBACK_IMAGE } from '../../utils/imageFallback';
 import { printOrderReceipt } from '../../utils/printDocuments';
@@ -43,6 +53,7 @@ export type MemberTab = 'benefits' | 'rewards' | 'orders' | 'wishlist' | 'profil
 
 interface MemberPageProps {
   initialTab?: MemberTab;
+  products?: Product[];
   onBackToStore: () => void;
   onOpenAuth: () => void;
   onOpenCart: () => void;
@@ -107,6 +118,7 @@ const MEMBERSHIP_TIERS = [
 
 export const MemberPage: React.FC<MemberPageProps> = ({
   initialTab = 'benefits',
+  products = [],
   onBackToStore,
   onOpenAuth,
   onOpenCart,
@@ -133,6 +145,12 @@ export const MemberPage: React.FC<MemberPageProps> = ({
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | Order['order_status']>('all');
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
+  const [pointsTick, setPointsTick] = useState(0);
+
+  // Quick Order Lookup state (Order ID + Phone)
+  const [lookupOrderId, setLookupOrderId] = useState('');
+  const [lookupPhone, setLookupPhone] = useState('');
+  const [isLookingUpOrder, setIsLookingUpOrder] = useState(false);
 
   // Profile fields
   const [fullName, setFullName] = useState(profile?.full_name || '');
@@ -184,7 +202,17 @@ export const MemberPage: React.FC<MemberPageProps> = ({
     loadOrders();
   }, [loadOrders]);
 
-  // Compute tier & Glow Points
+  useEffect(() => {
+    const bump = () => setPointsTick((t) => t + 1);
+    window.addEventListener('sora-points-updated', bump);
+    window.addEventListener('sora-promos-updated', bump);
+    return () => {
+      window.removeEventListener('sora-points-updated', bump);
+      window.removeEventListener('sora-promos-updated', bump);
+    };
+  }, []);
+
+  // Compute tier & real net Glow Points (earned - redeemed)
   const validOrders = orders.filter((o) => o.order_status !== 'cancelled');
   const totalSpent = validOrders.reduce((sum, o) => sum + o.total_amount, 0);
   const currentTier =
@@ -202,7 +230,11 @@ export const MemberPage: React.FC<MemberPageProps> = ({
 
   const pointsMultiplier = currentTier.id === 'diamond' ? 2 : currentTier.id === 'rosegold' ? 1.5 : 1;
   const welcomeBonus = profile ? 50 : 0;
-  const glowPoints = Math.round((totalSpent / 10) * pointsMultiplier) + welcomeBonus;
+  const earnedPoints = Math.round((totalSpent / 10) * pointsMultiplier) + welcomeBonus;
+  void pointsTick;
+  const redemptions = getUserRedemptions(profile?.id);
+  const spentPoints = getTotalPointsRedeemed(profile?.id);
+  const glowPoints = Math.max(0, earnedPoints - spentPoints);
   const progressPct = nextTier
     ? Math.min(100, Math.round((totalSpent / nextTier.minSpend) * 100))
     : 100;
@@ -232,6 +264,60 @@ export const MemberPage: React.FC<MemberPageProps> = ({
       }
     } finally {
       setCancellingOrderId(null);
+    }
+  };
+
+  const handleReorder = (order: Order) => {
+    if (!order.items || order.items.length === 0) {
+      showToast('ไม่พบรายการสินค้าในคำสั่งซื้อนี้ค่ะ', 'error');
+      return;
+    }
+    let addedCount = 0;
+    let skippedCount = 0;
+    order.items.forEach((item) => {
+      const liveProd = products.find((p) => p.id === item.product_id) || item.product;
+      if (liveProd && liveProd.stock_quantity > 0) {
+        const qtyToAdd = Math.min(item.quantity, liveProd.stock_quantity);
+        const res = addToCart(liveProd, qtyToAdd, item.selected_shade);
+        if (res.success) {
+          addedCount += qtyToAdd;
+        } else {
+          skippedCount += 1;
+        }
+      } else {
+        skippedCount += 1;
+      }
+    });
+
+    if (addedCount > 0) {
+      showToast(
+        skippedCount > 0
+          ? `เพิ่มสินค้าลงตะกร้าแล้ว ${addedCount} ชิ้น (บางรายการหมดสต็อกชั่วคราว)`
+          : `สั่งซื้อซ้ำสำเร็จ! เพิ่มสินค้า ${addedCount} ชิ้นลงตะกร้าเรียบร้อยค่ะ ✨`,
+        'success'
+      );
+      onOpenCart();
+    } else {
+      showToast('ขออภัย สินค้าในออเดอร์นี้หมดสต็อกชั่วคราวทุกรายการค่ะ', 'error');
+    }
+  };
+
+  const handleQuickLookupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!lookupOrderId.trim() || !lookupPhone.trim()) {
+      showToast('กรุณากรอกเลขออเดอร์และเบอร์โทรศัพท์ที่ใช้สั่งซื้อค่ะ', 'error');
+      return;
+    }
+    setIsLookingUpOrder(true);
+    try {
+      const matched = await lookupOrderByIdAndPhone(lookupOrderId, lookupPhone);
+      if (matched) {
+        onTrackOrder(matched);
+      } else {
+        showToast('ไม่พบคำสั่งซื้อที่ตรงกับเลขออเดอร์และเบอร์โทรศัพท์นี้ กรุณาตรวจสอบอีกครั้งค่ะ', 'error');
+      }
+    } finally {
+      setIsLookingUpOrder(false);
     }
   };
 
@@ -492,6 +578,7 @@ export const MemberPage: React.FC<MemberPageProps> = ({
                 </div>
                 <div style={{ fontSize: '0.74rem', opacity: 0.9 }}>
                   ยอดช้อปสะสม: ฿{totalSpent.toLocaleString()}
+                  {spentPoints > 0 ? ` • ใช้แต้มแล้ว ${spentPoints.toLocaleString()} Pts` : ''}
                 </div>
               </div>
             ) : (
@@ -750,22 +837,178 @@ export const MemberPage: React.FC<MemberPageProps> = ({
 
         {/* TAB 2: REWARDS & VOUCHER WALLET */}
         {activeTab === 'rewards' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div>
-                <h2 className="font-serif" style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-                  แลกคะแนน & คูปองสิทธิพิเศษสมาชิก
-                </h2>
-                <p style={{ fontSize: '0.85rem', color: '#706064', margin: '4px 0 0 0' }}>
-                  เก็บโค้ดเข้ากระเป๋าหรือกดใช้งานในตะกร้าได้ทันที • คะแนนของคุณ: <strong style={{ color: '#C73D62' }}>{glowPoints.toLocaleString()} Glow Points</strong>
-                </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+            {/* SECTION A: GLOW POINTS REDEMPTION */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div>
+                  <h2 className="font-serif" style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                    ใช้คะแนน Glow Points แลกส่วนลดพิเศษ
+                  </h2>
+                  <p style={{ fontSize: '0.85rem', color: '#706064', margin: '4px 0 0 0' }}>
+                    คะแนนคงเหลือที่ใช้แลกได้:{' '}
+                    <strong style={{ color: '#C73D62', fontSize: '0.95rem' }}>{glowPoints.toLocaleString()} Glow Points</strong>
+                    {spentPoints > 0 && (
+                      <span style={{ color: '#94A3B8', marginLeft: '6px' }}>(สะสมทั้งหมด {earnedPoints.toLocaleString()} • ใช้ไปแล้ว {spentPoints.toLocaleString()})</span>
+                    )}
+                  </p>
+                </div>
               </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1rem' }}>
+                {availableVouchers
+                  .filter((p) => p.isActive !== false && (p.pointsCost || 0) > 0)
+                  .map((promo) => {
+                    const cost = promo.pointsCost || 0;
+                    const unlocked = hasUserRedeemedCode(promo.code, profile?.id);
+                    const isApplied = appliedPromo?.code === promo.code;
+                    const enoughPoints = glowPoints >= cost;
+
+                    return (
+                      <div
+                        key={promo.code}
+                        className="glass-card coupon-ticket-card"
+                        style={{
+                          borderRadius: '20px',
+                          padding: '1.2rem',
+                          background: '#FFFFFF',
+                          border: isApplied
+                            ? '2px solid #10B981'
+                            : unlocked
+                            ? '2px solid #DF5E7E'
+                            : '1px solid rgba(222, 83, 119, 0.22)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          gap: '0.9rem',
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '0.55rem' }}>
+                            <span
+                              style={{
+                                background: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)',
+                                color: '#92400E',
+                                padding: '3px 10px',
+                                borderRadius: '9999px',
+                                fontWeight: 800,
+                                fontSize: '0.76rem',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                              }}
+                            >
+                              <Sparkles size={12} /> ใช้ {cost} Glow Points
+                            </span>
+                            <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#C73D62' }}>
+                              {promo.discountAmount ? `ลด ฿${promo.discountAmount}` : promo.freeShipping ? 'ส่งฟรี' : 'รางวัลพิเศษ'}
+                            </span>
+                          </div>
+
+                          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                            {promo.description}
+                          </div>
+                          <div style={{ fontSize: '0.76rem', color: '#706064' }}>
+                            {promo.minSpend ? `ยอดช้อปขั้นต่ำ ฿${promo.minSpend.toLocaleString()}` : 'ไม่มีขั้นต่ำ • ใช้ได้ทุกออเดอร์'}
+                          </div>
+                        </div>
+
+                        {!profile ? (
+                          <button
+                            type="button"
+                            onClick={onOpenAuth}
+                            className="btn btn-outline btn-sm"
+                            style={{ borderRadius: '9999px', justifyContent: 'center', width: '100%' }}
+                          >
+                            เข้าสู่ระบบเพื่อรับ 50 แต้มฟรี & แลกเลย
+                          </button>
+                        ) : unlocked ? (
+                          <button
+                            type="button"
+                            disabled={isApplied}
+                            onClick={() => {
+                              const res = applyPromoCode(promo.code);
+                              showToast(res.message, res.success ? 'success' : 'error');
+                              if (res.success) onOpenCart();
+                            }}
+                            className={`btn btn-sm ${isApplied ? 'btn-outline' : 'btn-primary'}`}
+                            style={{ borderRadius: '9999px', justifyContent: 'center', width: '100%' }}
+                          >
+                            {isApplied ? '✓ ใช้งานอยู่ในตะกร้า' : `แลกแล้ว • กดใช้โค้ด ${promo.code}`}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={!enoughPoints}
+                            onClick={() => {
+                              const res = redeemPointsForPromo(profile.id, promo, glowPoints);
+                              if (res.success) {
+                                collectVoucher(promo.code, true);
+                                setPointsTick((t) => t + 1);
+                              }
+                              showToast(res.message, res.success ? 'success' : 'error');
+                            }}
+                            className="btn btn-primary btn-sm"
+                            style={{
+                              borderRadius: '9999px',
+                              justifyContent: 'center',
+                              width: '100%',
+                              opacity: enoughPoints ? 1 : 0.6,
+                              cursor: enoughPoints ? 'pointer' : 'not-allowed',
+                            }}
+                          >
+                            <Gift size={14} />{' '}
+                            {enoughPoints ? `แลกด้วย ${cost} คะแนน` : `ขาดอีก ${cost - glowPoints} คะแนน`}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+
+              {redemptions.length > 0 && (
+                <div
+                  className="profile-order-items-box"
+                  style={{
+                    padding: '0.85rem 1.1rem',
+                    borderRadius: '16px',
+                    background: '#FFF9FB',
+                    border: '1px solid #FCE7F3',
+                    fontSize: '0.78rem',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: '#C73D62', marginBottom: '0.4rem' }}>
+                    ประวัติการแลกคะแนนล่าสุด ({redemptions.length} รายการ)
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                    {redemptions.slice(0, 5).map((r) => (
+                      <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', color: '#706064' }}>
+                        <span>
+                          แลกโค้ด <strong style={{ color: 'var(--text-primary)' }}>{r.code}</strong> • {new Date(r.redeemedAt).toLocaleDateString('th-TH')}
+                        </span>
+                        <strong style={{ color: '#C73D62' }}>-{r.pointsSpent} Pts</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(290px, 100%), 1fr))', gap: '1rem' }}>
-              {availableVouchers
-                .filter((p) => p.isActive !== false)
-                .map((promo) => {
+            {/* SECTION B: STORE & SEASONAL VOUCHERS */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
+                <h3 className="font-serif" style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                  คูปองส่วนลดประจำร้าน & เทศกาลปัจจุบัน
+                </h3>
+                <p style={{ fontSize: '0.84rem', color: '#706064', margin: '3px 0 0 0' }}>
+                  เก็บคูปองฟรีเข้ากระเป๋าแล้วกดใช้ลดในตะกร้าได้ทันที (แสดงเฉพาะดีลที่เปิดใช้งานในขณะนี้)
+                </p>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(290px, 100%), 1fr))', gap: '1rem' }}>
+                {availableVouchers
+                  .filter((p) => p.isActive !== false && !(p.pointsCost && p.pointsCost > 0))
+                  .map((promo) => {
                   const collected = isVoucherCollected(promo.code);
                   const isApplied = appliedPromo?.code === promo.code;
                   return (
@@ -857,13 +1100,59 @@ export const MemberPage: React.FC<MemberPageProps> = ({
                     </div>
                   );
                 })}
+              </div>
             </div>
           </div>
         )}
 
         {/* TAB 3: ORDER HISTORY & TRACKING */}
         {activeTab === 'orders' && (
-          <div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            {/* Quick Order Tracking Lookup Box (Works with or without login) */}
+            <form
+              onSubmit={handleQuickLookupSubmit}
+              className="glass-card profile-order-card"
+              style={{
+                padding: '1.15rem 1.35rem',
+                borderRadius: '20px',
+                background: '#FFFFFF',
+                border: '1px solid rgba(222, 83, 119, 0.18)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.75rem',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                <Search size={16} color="#C73D62" /> เช็กสถานะพัสดุด่วนด้วยเลขออเดอร์ + เบอร์โทรศัพท์ (ไม่ต้องล็อกอิน)
+              </div>
+              <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '0.6rem', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  placeholder="เลขออเดอร์ (เช่น SP-12345678)"
+                  value={lookupOrderId}
+                  onChange={(e) => setLookupOrderId(e.target.value)}
+                  className="form-input"
+                  style={{ padding: '0.6rem 1rem', fontSize: '0.85rem' }}
+                />
+                <input
+                  type="tel"
+                  placeholder="เบอร์โทรศัพท์ที่ใช้สั่งซื้อ"
+                  value={lookupPhone}
+                  onChange={(e) => setLookupPhone(e.target.value)}
+                  className="form-input"
+                  style={{ padding: '0.6rem 1rem', fontSize: '0.85rem' }}
+                />
+                <button
+                  type="submit"
+                  disabled={isLookingUpOrder}
+                  className="btn btn-primary btn-sm"
+                  style={{ borderRadius: '9999px', padding: '0.62rem 1.25rem', whiteSpace: 'nowrap', justifyContent: 'center' }}
+                >
+                  <Truck size={15} /> {isLookingUpOrder ? 'กำลังค้นหา...' : 'เช็กพัสดุ'}
+                </button>
+              </div>
+            </form>
+
             {!profile ? (
               <div className="glass-card profile-order-card" style={{ textAlign: 'center', padding: '3rem 1.5rem', borderRadius: '24px', background: '#FFFFFF' }}>
                 <Package size={48} color="#DF5E7E" style={{ margin: '0 auto 0.85rem auto' }} />
@@ -995,6 +1284,14 @@ export const MemberPage: React.FC<MemberPageProps> = ({
                             <MapPin size={14} color="#DF5E7E" /> {order.shipping_address.fullName} • จ.{order.shipping_address.province}
                           </div>
                           <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                            <button
+                              type="button"
+                              onClick={() => handleReorder(order)}
+                              className="btn btn-outline btn-sm"
+                              style={{ borderRadius: '9999px', fontSize: '0.76rem', color: '#C73D62', borderColor: '#F7B5C6' }}
+                            >
+                              <RotateCcw size={13} /> สั่งซื้อซ้ำ
+                            </button>
                             <button
                               type="button"
                               onClick={() => printOrderReceipt(order)}

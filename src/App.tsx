@@ -56,9 +56,6 @@ const CheckoutModal = lazy(() =>
 const AuthModal = lazy(() =>
   import('./components/user/AuthModal').then((m) => ({ default: m.AuthModal }))
 );
-const UserProfileModal = lazy(() =>
-  import('./components/user/UserProfileModal').then((m) => ({ default: m.UserProfileModal }))
-);
 const AdminDashboard = lazy(() =>
   import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
@@ -78,9 +75,14 @@ import {
   resetDocumentTitle,
 } from './utils/productRouting';
 
-import { fetchProducts, fetchCategories } from './services/api';
+import {
+  fetchProducts,
+  fetchCategories,
+  recordRecentlyViewed,
+  getRecentlyViewedIds,
+} from './services/api';
 import type { Product, Category, FilterState, Order } from './types';
-import { Sparkles, PackageSearch, Star } from 'lucide-react';
+import { Sparkles, PackageSearch, Star, Clock } from 'lucide-react';
 
 const initialFilters: FilterState = {
   searchQuery: '',
@@ -109,9 +111,8 @@ const MainStore: React.FC = () => {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [pendingCheckout, setPendingCheckout] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [profileTab, setProfileTab] = useState<'orders' | 'profile' | 'wishlist'>('orders');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>(() => getRecentlyViewedIds());
   const [isSkinQuizOpen, setIsSkinQuizOpen] = useState(false);
   const [isCouponCenterOpen, setIsCouponCenterOpen] = useState(false);
   const [trackingOrder, setTrackingOrder] = useState<Order | null>(null);
@@ -166,6 +167,8 @@ const MainStore: React.FC = () => {
   const handleSelectProduct = (product: Product | null, pushHistory = true) => {
     if (product) {
       setSelectedProduct(product);
+      recordRecentlyViewed(product.id);
+      setRecentlyViewedIds(getRecentlyViewedIds());
       setDocumentProductTitle(product.name, product);
       if (pushHistory) {
         const targetPath = `/product/${product.id}`;
@@ -206,6 +209,8 @@ const MainStore: React.FC = () => {
       const matched = findProductFromList(products, targetParam);
       if (matched) {
         setSelectedProduct(matched);
+        recordRecentlyViewed(matched.id);
+        setRecentlyViewedIds(getRecentlyViewedIds());
         setDocumentProductTitle(matched.name, matched);
       } else {
         showToast('ไม่พบสินค้าที่ระบุ หรือสินค้านี้อาจหมดหรือสิ้นสุดการจำหน่ายแล้ว', 'info');
@@ -286,7 +291,6 @@ const MainStore: React.FC = () => {
       isCartOpen ||
       isCheckoutOpen ||
       isAuthOpen ||
-      isProfileOpen ||
       isAdminOpen ||
       isSkinQuizOpen ||
       isCouponCenterOpen ||
@@ -324,7 +328,28 @@ const MainStore: React.FC = () => {
     setVisibleCount(24);
   }, [filters, showcaseTab]);
 
-  // Filter and Sort Engine
+  const maxCatalogPrice = useMemo(() => {
+    if (products.length === 0) return 1500;
+    const highest = Math.max(...products.map((p) => p.discount_price ?? p.price));
+    return Math.max(1500, Math.ceil(highest / 100) * 100);
+  }, [products]);
+
+  const prevMaxPriceRef = useRef<number>(1500);
+  useEffect(() => {
+    if (maxCatalogPrice !== prevMaxPriceRef.current) {
+      setFilters((prev) => {
+        const wasAtCeiling = prev.priceRange[1] >= prevMaxPriceRef.current;
+        return wasAtCeiling ? { ...prev, priceRange: [prev.priceRange[0], maxCatalogPrice] } : prev;
+      });
+      prevMaxPriceRef.current = maxCatalogPrice;
+    }
+  }, [maxCatalogPrice]);
+
+  const recentlyViewedProducts = useMemo(() => {
+    if (recentlyViewedIds.length === 0 || products.length === 0) return [];
+    const prodMap = new Map(products.map((p) => [p.id, p]));
+    return recentlyViewedIds.map((id) => prodMap.get(id)).filter((p): p is Product => Boolean(p)).slice(0, 4);
+  }, [recentlyViewedIds, products]);
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       // 1. Search query (name, ingredients, description)
@@ -413,12 +438,13 @@ const MainStore: React.FC = () => {
   };
 
   const handleResetFilters = () => {
-    setFilters(initialFilters);
+    setFilters({ ...initialFilters, priceRange: [0, maxCatalogPrice] });
   };
 
   const handleApplyRoutineQuiz = (skinType: string, concern: string) => {
     setFilters({
       ...initialFilters,
+      priceRange: [0, maxCatalogPrice],
       skinTypes: [skinType],
       skinConcerns: [concern],
     });
@@ -465,6 +491,7 @@ const MainStore: React.FC = () => {
         <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', color: '#706064' }}>กำลังโหลดหน้าสมาชิก SORA CLUB...</div>}>
           <MemberPage
             initialTab={memberTab}
+            products={products}
             onBackToStore={closeMemberPage}
             onOpenAuth={() => setIsAuthOpen(true)}
             onOpenCart={() => setIsCartOpen(true)}
@@ -687,6 +714,7 @@ const MainStore: React.FC = () => {
               onFilterChange={handleUpdateFilter}
               onResetFilters={handleResetFilters}
               totalResults={filteredProducts.length}
+              maxPrice={maxCatalogPrice}
             />
 
             {/* Products Grid */}
@@ -816,6 +844,45 @@ const MainStore: React.FC = () => {
           </div>
         </section>
 
+        {/* Recently Viewed Products Strip */}
+        {recentlyViewedProducts.length > 0 && (
+          <section style={{ padding: '0 0 3.25rem 0' }}>
+            <div className="container">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <Clock size={18} color="#C73D62" />
+                  <h3 className="font-serif" style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                    สินค้าที่คุณเพิ่งดูล่าสุด (Recently Viewed)
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem('sora_pink_recently_viewed_v1');
+                    setRecentlyViewedIds([]);
+                  }}
+                  className="btn btn-ghost btn-sm"
+                  style={{ fontSize: '0.78rem', color: '#94A3B8' }}
+                >
+                  ล้างประวัติการดู
+                </button>
+              </div>
+              <div className="products-grid">
+                {recentlyViewedProducts.map((product) => (
+                  <ProductCard
+                    key={`recent-${product.id}`}
+                    product={product}
+                    onClick={() => handleSelectProduct(product)}
+                    onQuickView={(p) => setQuickViewProduct(p)}
+                    onToggleCompare={handleToggleCompare}
+                    isCompared={compareList.some((c) => c.id === product.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* 4. Real Customer Reviews & Social Proof Wall */}
         <CustomerReviewsWall />
 
@@ -882,10 +949,7 @@ const MainStore: React.FC = () => {
 
       <BeautyConciergeFloat
         onOpenSkinQuiz={() => setIsSkinQuizOpen(true)}
-        onOpenProfile={() => {
-          setProfileTab('orders');
-          setIsProfileOpen(true);
-        }}
+        onOpenProfile={() => openMemberPage('orders')}
       />
 
       {/* Halloween Ambient & Interactive Widgets */}
@@ -931,13 +995,7 @@ const MainStore: React.FC = () => {
           onOpenCouponCenter={() => setIsCouponCenterOpen(true)}
           onCheckout={() => {
             setIsCartOpen(false);
-            if (!profile) {
-              setPendingCheckout(true);
-              setIsAuthOpen(true);
-              showToast('กรุณาเข้าสู่ระบบด้วย Google หรืออีเมล เพื่อดำเนินการสั่งซื้อสินค้าค่ะ', 'info');
-            } else {
-              setIsCheckoutOpen(true);
-            }
+            setIsCheckoutOpen(true);
           }}
         />
 
@@ -945,7 +1003,11 @@ const MainStore: React.FC = () => {
           isOpen={isCheckoutOpen}
           onClose={() => setIsCheckoutOpen(false)}
           onOrderSuccess={handleOrderSuccess}
-          onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenAuth={() => {
+            setIsCheckoutOpen(false);
+            setPendingCheckout(true);
+            setIsAuthOpen(true);
+          }}
         />
 
         <AuthModal
@@ -962,16 +1024,6 @@ const MainStore: React.FC = () => {
           }}
         />
 
-        <UserProfileModal
-          isOpen={isProfileOpen}
-          onClose={() => setIsProfileOpen(false)}
-          initialTab={profileTab}
-          onSelectProduct={(p) => handleSelectProduct(p)}
-          onOpenAuth={() => setIsAuthOpen(true)}
-          onTrackOrder={(o) => setTrackingOrder(o)}
-          onOrderCancelled={loadData}
-        />
-
         <PolicyModal
           topic={policyTopic}
           onClose={() => setPolicyTopic(null)}
@@ -982,6 +1034,7 @@ const MainStore: React.FC = () => {
           isOpen={isCouponCenterOpen}
           onClose={() => setIsCouponCenterOpen(false)}
           onOpenCart={() => setIsCartOpen(true)}
+          onOpenMemberRewards={() => openMemberPage('rewards')}
         />
 
         <OrderTrackingModal

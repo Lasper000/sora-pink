@@ -1,7 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { getEffectiveItemUnitPrice, calculateCartTotals } from '../utils/cartMath';
 import { resolveProvinceFromPostalCode, THAI_PROVINCES } from '../utils/thaiLocations';
-import { validatePromoCode } from '../services/api';
+import {
+  validatePromoCode,
+  isPromoSeasonallyActive,
+  redeemPointsForPromo,
+  getTotalPointsRedeemed,
+  recordRecentlyViewed,
+  getRecentlyViewedIds,
+  clearApiMemoryStore,
+} from '../services/api';
 import { isShadeSelectableProduct, COSMETIC_SHADES } from '../utils/productShades';
 import { slugify, findProductFromList } from '../utils/productRouting';
 import type { CartItem, Product, PromoCode } from '../types';
@@ -25,7 +33,8 @@ const makeProduct = (overrides: Partial<Product> = {}): Product => ({
 
 describe('SORA PINK Commerce Logic', () => {
   beforeEach(() => {
-    if (typeof localStorage !== 'undefined') {
+    clearApiMemoryStore();
+    if (typeof localStorage !== 'undefined' && typeof localStorage.clear === 'function') {
       localStorage.clear();
     }
   });
@@ -124,5 +133,54 @@ describe('SORA PINK Commerce Logic', () => {
     expect(isShadeSelectableProduct(shampoo)).toBe(false);
     expect(slugify('Velvet Dew Jelly Lip Tint')).toBe('velvet-dew-jelly-lip-tint');
     expect(findProductFromList([lipTint, shampoo], 'velvet-dew-jelly-lip-tint')?.id).toBe(lipTint.id);
+  });
+
+  it('activates seasonal festival promos only during their calendar window', () => {
+    const halloweenPromo: PromoCode = {
+      code: 'SPOOKY31',
+      discountPercent: 31,
+      minSpend: 600,
+      festivalId: 'halloween',
+      description: 'ดีลฮาโลวีนลด 31%',
+    };
+    const duringHalloween = new Date(2026, 9, 30, 12, 0, 0); // Oct 30
+    const offSeasonNov = new Date(2026, 10, 26, 12, 0, 0); // Nov 26
+    expect(isPromoSeasonallyActive(halloweenPromo, duringHalloween)).toBe(true);
+    expect(isPromoSeasonallyActive(halloweenPromo, offSeasonNov)).toBe(false);
+  });
+
+  it('requires Glow Points redemption before applying point-gated reward codes', () => {
+    const vipPromo: PromoCode = {
+      code: 'GLOWVIP100',
+      discountAmount: 100,
+      minSpend: 500,
+      pointsCost: 100,
+      description: 'แลก 100 แต้ม ลด 100',
+    };
+    const userId = 'user-test-123';
+
+    // Cannot apply before redeeming points
+    expect(validatePromoCode(vipPromo, 600, userId).valid).toBe(false);
+
+    // Fails when user has insufficient points
+    expect(redeemPointsForPromo(userId, vipPromo, 80).success).toBe(false);
+
+    // Succeeds when user has >= 100 points and deducts 100 points
+    const rdm = redeemPointsForPromo(userId, vipPromo, 150);
+    expect(rdm.success).toBe(true);
+    expect(getTotalPointsRedeemed(userId)).toBe(100);
+
+    // Now valid for checkout!
+    expect(validatePromoCode(vipPromo, 600, userId).valid).toBe(true);
+  });
+
+  it('tracks up to 8 deduplicated recently viewed product IDs in order', () => {
+    for (let i = 1; i <= 10; i++) {
+      recordRecentlyViewed(`prod-${i}`);
+    }
+    recordRecentlyViewed('prod-5');
+    const recent = getRecentlyViewedIds();
+    expect(recent.length).toBe(8);
+    expect(recent[0]).toBe('prod-5');
   });
 });

@@ -34,7 +34,8 @@ import {
   adminVerifyOrderSlip,
   adminUploadProductImage,
   fetchPromoCodes,
-  getStoredPromoCodes,
+  getAllPromoCodesAdmin,
+  isPromoSeasonallyActive,
   adminSavePromoCode,
   adminDeletePromoCode,
   getNotificationConfig,
@@ -65,7 +66,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [orders, setOrders] = useState<Order[]>([]);
 
   // Promo Code Manager state
-  const [promoCodes, setPromoCodes] = useState<PromoCode[]>(() => getStoredPromoCodes());
+  const [promoCodes, setPromoCodes] = useState<PromoCode[]>(() => getAllPromoCodesAdmin());
   const [promoForm, setPromoForm] = useState<{
     code: string;
     discountType: 'amount' | 'percent' | 'shipping';
@@ -90,7 +91,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      fetchPromoCodes().then((list) => setPromoCodes(list)).catch(() => {});
+      fetchPromoCodes(true).then((list) => setPromoCodes(list)).catch(() => {});
     }
   }, [isOpen]);
 
@@ -1178,7 +1179,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <tbody>
                   {promoCodes.map((p) => (
                     <tr key={p.code} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '0.75rem 1rem', fontWeight: 800, color: '#C73D62' }}>{p.code}</td>
+                      <td style={{ padding: '0.75rem 1rem', fontWeight: 800, color: '#C73D62' }}>
+                        <div>{p.code}</div>
+                        {p.pointsCost ? (
+                          <span style={{ fontSize: '0.68rem', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '9999px', fontWeight: 700 }}>
+                            แลก {p.pointsCost} Pts
+                          </span>
+                        ) : p.festivalId ? (
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              background: isPromoSeasonallyActive(p) ? '#DCFCE7' : '#F1F5F9',
+                              color: isPromoSeasonallyActive(p) ? '#15803D' : '#64748B',
+                              padding: '1px 6px',
+                              borderRadius: '9999px',
+                              fontWeight: 700,
+                            }}
+                          >
+                            เทศกาล: {p.festivalId} ({isPromoSeasonallyActive(p) ? 'เปิดอยู่' : 'ซ่อนนอกฤดู'})
+                          </span>
+                        ) : null}
+                      </td>
                       <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>
                         {p.discountPercent ? `ลด ${p.discountPercent}%` : p.discountAmount ? `ลด ฿${p.discountAmount}` : ''}
                         {p.freeShipping ? (p.discountPercent || p.discountAmount ? ' + ส่งฟรี' : 'ส่งฟรี') : ''}
@@ -1256,20 +1277,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 เปิดใช้งานระบบส่งแจ้งเตือนอัตโนมัติเมื่อมีคำสั่งซื้อใหม่
               </label>
 
-              {/* Security Warning Banner regarding client-side API tokens */}
+              {/* Server-Side Production Setup Banner */}
               <div
                 style={{
-                  background: '#FFFBEB',
-                  border: '1px solid #FDE68A',
+                  background: '#EFF6FF',
+                  border: '1px solid #BFDBFE',
                   borderRadius: '12px',
-                  padding: '0.75rem 0.95rem',
+                  padding: '0.85rem 1rem',
                   fontSize: '0.78rem',
-                  color: '#92400E',
-                  lineHeight: 1.5,
+                  color: '#1E3A8A',
+                  lineHeight: 1.55,
                 }}
               >
-                <strong>⚠️ คำแนะนำด้านความปลอดภัย:</strong> การกรอก Bot Token โดยตรงบนฝั่งเบราว์เซอร์จะเก็บค่าไว้ในเครื่องแอดมิน (LocalStorage) เท่านั้น
-                แนะนำให้ใช้ผ่าน Server / Supabase Edge Function Webhook URL เพื่อความปลอดภัยสูงสุดค่ะ
+                <strong>🔒 โหมดใช้งานจริงบน Vercel (แนะนำสูงสุด - ปลอดภัย & แจ้งเตือนจากลูกค้าทุกคน):</strong> ระบบมี Serverless API{' '}
+                <code>/api/notify-order</code> พร้อมใช้งานแล้ว เพียงตั้งค่า Environment Variables ใน Vercel Dashboard ได้แก่{' '}
+                <code>TELEGRAM_BOT_TOKEN</code>, <code>TELEGRAM_CHAT_ID</code> หรือ <code>ORDER_WEBHOOK_URL</code>{' '}
+                ออเดอร์จากมือถือลูกค้าทุกคนจะเด้งเข้าแอดมินทันทีโดยไม่ต้องเก็บ Token ไว้บนเบราว์เซอร์ (ฟอร์มด้านล่างใช้สำหรับทดสอบในเครื่องแอดมินเท่านั้น)
               </div>
 
               <div>

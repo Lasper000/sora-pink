@@ -18,7 +18,6 @@ import {
   Tag,
   MapPin,
   Gift,
-  ShieldCheck,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -73,12 +72,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
   const [saveAddressForNext, setSaveAddressForNext] = useState<boolean>(true);
   const [addressLabel, setAddressLabel] = useState<string>('บ้าน / ที่ทำงาน');
   const [promoCodeInput, setPromoCodeInput] = useState<string>('');
-  const [cardDetails, setCardDetails] = useState({
-    number: '',
-    name: '',
-    expiry: '',
-    cvc: '',
-  });
 
   const [address, setAddress] = useState<ShippingAddress>({
     fullName: profile?.full_name || '',
@@ -265,15 +258,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
       return;
     }
 
-    // Pre-validate interactive Credit Card form fields if credit card selected
-    if (paymentMethod === 'credit_card') {
-      const digits = cardDetails.number.replace(/\D/g, '');
-      if (digits.length < 13 || !cardDetails.name.trim() || cardDetails.expiry.length < 4 || cardDetails.cvc.length < 3) {
-        showToast('กรุณากรอกข้อมูลบัตรเครดิต/เดบิต ทดสอบให้ครบถ้วนค่ะ (เลขบัตร, ชื่อบนบัตร, MM/YY, CVC)', 'error');
-        return;
-      }
-    }
-
     setIsSubmitting(true);
     try {
       const order = await placeNewOrder(
@@ -329,7 +313,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
         onClick={(e) => e.stopPropagation()}
         style={{ padding: '2rem', borderRadius: '28px' }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', borderBottom: '1px solid rgba(222, 83, 119, 0.12)', paddingBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid rgba(222, 83, 119, 0.12)', paddingBottom: '1.15rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
             <div
               style={{
@@ -378,9 +362,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Sparkles size={15} color="#DF5E7E" />
+                  <Sparkles size={15} color="#DF5E7E" style={{ flexShrink: 0 }} />
                   <span style={{ fontSize: '0.82rem', color: '#706064' }}>
-                    มีบัญชีอยู่แล้ว? <strong>เข้าสู่ระบบด้วย Google หรืออีเมล</strong> เพื่อดึงที่อยู่จัดส่งและสะสมคะแนน
+                    <strong>สั่งซื้อด่วนโดยไม่สมัครสมาชิกได้ทันที</strong> • หรือเข้าสู่ระบบเพื่อสะสม{' '}
+                    <strong style={{ color: '#C73D62' }}>+{Math.max(1, Math.round(grandTotal / 10))} Glow Points</strong>
                   </span>
                 </div>
                 <button
@@ -605,38 +590,50 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                     </div>
                   </label>
 
-                  {/* Credit Card */}
-                  <label
+                  {/* Credit Card (Coming Soon until Live Gateway is connected) */}
+                  <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.75rem',
                       padding: '0.85rem 1.15rem',
                       borderRadius: '18px',
-                      border: paymentMethod === 'credit_card' ? '1.5px solid #DF5E7E' : '1px solid rgba(222, 83, 119, 0.15)',
-                      background: paymentMethod === 'credit_card' ? '#FFF5F8' : '#FFFFFF',
-                      boxShadow: paymentMethod === 'credit_card' ? '0 2px 8px rgba(223, 94, 126, 0.12)' : 'none',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
+                      border: '1px dashed rgba(148, 163, 184, 0.45)',
+                      background: '#F8FAFC',
+                      opacity: 0.78,
+                      cursor: 'not-allowed',
                     }}
+                    title="กำลังเชื่อมต่อระบบชำระผ่านบัตรอัตโนมัติ กรุณาเลือกพร้อมเพย์ QR หรือเก็บเงินปลายทาง (COD)"
                   >
                     <input
                       type="radio"
                       name="paymentMethod"
                       value="credit_card"
-                      checked={paymentMethod === 'credit_card'}
-                      onChange={() => setPaymentMethod('credit_card')}
-                      style={{ accentColor: '#DF5E7E' }}
+                      disabled
+                      checked={false}
+                      readOnly
                     />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#2C2224', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <CreditCard size={16} color="#706064" /> บัตรเครดิต / เดบิต (VISA / Mastercard)
+                      <div style={{ fontWeight: 600, fontSize: '0.86rem', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <CreditCard size={16} color="#94A3B8" /> บัตรเครดิต / เดบิต (VISA / Mastercard)
+                        <span
+                          style={{
+                            fontSize: '0.66rem',
+                            background: '#E2E8F0',
+                            color: '#475569',
+                            padding: '1px 8px',
+                            borderRadius: '9999px',
+                            fontWeight: 700,
+                          }}
+                        >
+                          เร็วๆ นี้
+                        </span>
                       </div>
-                      <div style={{ fontSize: '0.76rem', color: '#706064' }}>
-                        ปลอดภัยด้วยระบบ 3D Secure ป้องกันการโจรกรรมข้อมูล
+                      <div style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                        กำลังเปิดใช้งานระบบตัดบัตรอัตโนมัติ • แนะนำสแกน PromptPay QR หรือ COD
                       </div>
                     </div>
-                  </label>
+                  </div>
 
                   {/* Cash on Delivery */}
                   <label
@@ -921,78 +918,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                         * หลังจากส่งสลิปแล้ว แอดมินจะตรวจสอบยอดเงินและกดยืนยันออเดอร์ก่อนจัดส่งสินค้าค่ะ
                       </div>
                     </div>
-                  </div>
-                )}
-
-                {/* Interactive Credit Card Form when selected */}
-                {paymentMethod === 'credit_card' && (
-                  <div
-                    className="checkout-section-card"
-                    style={{
-                      background: '#F8FAFC',
-                      border: '1px solid rgba(222, 83, 119, 0.2)',
-                      borderRadius: '20px',
-                      padding: '1.15rem',
-                      marginBottom: '1.25rem',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '6px' }}>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#2C2224', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                        <ShieldCheck size={16} color="#059669" /> ข้อมูลบัตรเครดิต / เดบิต (Demo Pre-Auth)
-                      </span>
-                      <span style={{ fontSize: '0.68rem', background: '#DCFCE7', color: '#166534', padding: '2px 8px', borderRadius: '9999px', fontWeight: 600 }}>
-                        VISA / Mastercard
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={19}
-                        placeholder="หมายเลขบัตร (เช่น 4242 4242 4242 4242)"
-                        value={cardDetails.number}
-                        onChange={(e) => {
-                          const raw = e.target.value.replace(/\D/g, '').slice(0, 16);
-                          const formatted = raw.replace(/(.{4})/g, '$1 ').trim();
-                          setCardDetails({ ...cardDetails, number: formatted });
-                        }}
-                        className="form-input"
-                      />
-                      <input
-                        type="text"
-                        placeholder="ชื่อบนหน้าบัตร (ภาษาอังกฤษ)"
-                        value={cardDetails.name}
-                        onChange={(e) => setCardDetails({ ...cardDetails, name: e.target.value.toUpperCase() })}
-                        className="form-input"
-                      />
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={5}
-                          placeholder="MM/YY"
-                          value={cardDetails.expiry}
-                          onChange={(e) => {
-                            const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
-                            const nextVal = digits.length >= 3 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-                            setCardDetails({ ...cardDetails, expiry: nextVal });
-                          }}
-                          className="form-input"
-                        />
-                        <input
-                          type="password"
-                          inputMode="numeric"
-                          maxLength={4}
-                          placeholder="CVC"
-                          value={cardDetails.cvc}
-                          onChange={(e) => setCardDetails({ ...cardDetails, cvc: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-                          className="form-input"
-                        />
-                      </div>
-                    </div>
-                    <p style={{ fontSize: '0.7rem', color: '#64748B', margin: '0.6rem 0 0 0' }}>
-                      * ระบบทดสอบ Pre-Auth ในเบราว์เซอร์ (ไม่มีการส่งหรือบันทึกเลขบัตรจริงลงฐานข้อมูล แอดมินจะยืนยันคำสั่งซื้อก่อนจัดส่ง)
-                    </p>
                   </div>
                 )}
 

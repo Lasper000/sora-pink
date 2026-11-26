@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { X, Ticket, Check, Sparkles, Copy, ArrowRight, ShieldCheck, Truck } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
+import { hasUserRedeemedCode } from '../../services/api';
 import { showToast } from './Toast';
 import confetti from 'canvas-confetti';
 
@@ -8,13 +10,16 @@ interface CouponCenterModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenCart?: () => void;
+  onOpenMemberRewards?: () => void;
 }
 
 export const CouponCenterModal: React.FC<CouponCenterModalProps> = ({
   isOpen,
   onClose,
   onOpenCart,
+  onOpenMemberRewards,
 }) => {
+  const { user } = useAuth();
   const {
     availableVouchers,
     collectedVouchers,
@@ -73,7 +78,11 @@ export const CouponCenterModal: React.FC<CouponCenterModalProps> = ({
     showToast(`คัดลอกโค้ด "${code}" แล้วค่ะ!`, 'success');
   };
 
-  const filteredVouchers = availableVouchers.filter((v) => {
+  const regularVouchers = availableVouchers.filter(
+    (v) => !v.pointsCost || hasUserRedeemedCode(v.code, user?.id)
+  );
+
+  const filteredVouchers = regularVouchers.filter((v) => {
     if (activeTab === 'collected') return isVoucherCollected(v.code);
     if (activeTab === 'shipping') return v.freeShipping;
     return true;
@@ -139,11 +148,35 @@ export const CouponCenterModal: React.FC<CouponCenterModalProps> = ({
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {availableVouchers.length} ดีล
+                  {regularVouchers.length} ดีล
                 </span>
               </div>
               <p style={{ fontSize: '0.82rem', color: '#6B7280', margin: '3px 0 0', lineHeight: 1.4 }}>
                 กดรับคูปองแล้วใช้ลดได้ทันทีในคลิกเดียว (Voucher Wallet)
+                {onOpenMemberRewards && (
+                  <>
+                    {' • '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenMemberRewards();
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        color: '#C73D62',
+                        fontWeight: 700,
+                        fontSize: '0.8rem',
+                        cursor: 'pointer',
+                        textDecoration: 'underline',
+                      }}
+                    >
+                      ใช้แต้มแลกคูปอง VIP
+                    </button>
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -182,7 +215,7 @@ export const CouponCenterModal: React.FC<CouponCenterModalProps> = ({
               whiteSpace: 'nowrap',
             }}
           >
-            คูปองทั้งหมด ({availableVouchers.length})
+            คูปองทั้งหมด ({regularVouchers.length})
           </button>
           <button
             type="button"
@@ -264,7 +297,7 @@ export const CouponCenterModal: React.FC<CouponCenterModalProps> = ({
                 className="btn btn-primary btn-sm"
                 style={{ borderRadius: '9999px' }}
               >
-                ดูคูปองทั้งหมด ({availableVouchers.length})
+                ดูคูปองทั้งหมด ({regularVouchers.length})
               </button>
             </div>
           ) : (
