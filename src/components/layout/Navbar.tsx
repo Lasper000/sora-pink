@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ShoppingBag,
   Heart,
@@ -17,6 +18,8 @@ import {
   Ticket,
   ArrowRight,
   Crown,
+  ChevronRight,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -74,6 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const mobileSearchContainerRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   const scrollToProducts = () => {
     const el = document.getElementById('all-products');
@@ -91,9 +95,23 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (!insideDesktop && !insideMobile) {
         setIsSearchFocused(false);
       }
+      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSearchFocused(false);
+        setUserMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const cleanQ = searchQuery.toLowerCase().trim();
@@ -509,52 +527,59 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
 
-              {/* Desktop Live Search Dropdown */}
+              {/* Desktop Live Search Dropdown — iOS 27 Liquid Glass Popover */}
               {isSearchFocused && cleanQ.length > 0 && (
                 <div
-                  className="live-search-dropdown animate-pop"
+                  className="live-search-dropdown animate-dropdown"
                   style={{
                     position: 'absolute',
-                    top: 'calc(100% + 8px)',
+                    top: 'calc(100% + 10px)',
                     right: 0,
-                    width: '380px',
-                    background: '#FFFFFF',
-                    borderRadius: '20px',
-                    boxShadow: '0 20px 45px rgba(223, 94, 126, 0.16)',
-                    border: '1px solid rgba(222, 83, 119, 0.18)',
+                    width: '390px',
+                    maxWidth: 'calc(100vw - 24px)',
+                    borderRadius: '24px',
                     zIndex: 1200,
                     overflow: 'hidden',
-                    padding: '0.85rem',
+                    padding: '0.65rem',
                   }}
                 >
                   <div
                     style={{
-                      padding: '0.35rem 0.5rem 0.5rem',
-                      fontSize: '0.74rem',
+                      padding: '0.35rem 0.65rem 0.55rem',
+                      fontSize: '0.73rem',
                       color: 'var(--text-muted)',
-                      fontWeight: 600,
+                      fontWeight: 700,
                       letterSpacing: '0.04em',
                       textTransform: 'uppercase',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      borderBottom: '1px solid rgba(28, 25, 23, 0.06)',
-                      marginBottom: '0.4rem',
+                      borderBottom: '1px solid var(--ios-glass-stroke)',
+                      marginBottom: '0.35rem',
                     }}
                   >
                     <span>ผลการค้นหา ({searchResults.length})</span>
                     {searchResults.length > 0 && (
-                      <span
+                      <button
+                        type="button"
                         onClick={scrollToProducts}
-                        style={{ color: '#8C2E41', cursor: 'pointer', fontWeight: 600 }}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--ios-accent-deep)',
+                          cursor: 'pointer',
+                          fontWeight: 700,
+                          fontSize: '0.74rem',
+                          padding: 0,
+                        }}
                       >
                         ดูทั้งหมด
-                      </span>
+                      </button>
                     )}
                   </div>
 
                   {searchResults.length > 0 ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', maxHeight: '310px', overflowY: 'auto' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', maxHeight: '320px', overflowY: 'auto' }}>
                       {searchResults.slice(0, 5).map((prod) => (
                         <div
                           key={prod.id}
@@ -564,41 +589,37 @@ export const Navbar: React.FC<NavbarProps> = ({
                               setIsSearchFocused(false);
                             }
                           }}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.75rem',
-                            padding: '0.5rem 0.65rem',
-                            borderRadius: '8px',
-                            cursor: 'pointer',
-                            transition: 'background 0.15s ease',
-                          }}
-                          className="search-result-row"
-                          onMouseEnter={(e) => (e.currentTarget.style.background = '#FAF5F0')}
-                          onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                          className="live-search-row"
                         >
                           <img
                             src={prod.images[0]}
                             alt={prod.name}
                             onError={handleImageError}
-                            style={{ width: '42px', height: '42px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0, border: '1px solid rgba(28, 25, 23, 0.08)' }}
+                            style={{
+                              width: '44px',
+                              height: '44px',
+                              borderRadius: '12px',
+                              objectFit: 'cover',
+                              flexShrink: 0,
+                              border: '1px solid var(--ios-glass-stroke)',
+                            }}
                           />
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {prod.name}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-                              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#8C2E41' }}>
+                              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ios-accent-deep)' }}>
                                 ฿{(prod.discount_price || prod.price).toLocaleString()}
                               </span>
                               {prod.discount_price && (
-                                <span style={{ fontSize: '0.72rem', color: '#8F8881', textDecoration: 'line-through' }}>
+                                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textDecoration: 'line-through' }}>
                                   ฿{prod.price.toLocaleString()}
                                 </span>
                               )}
                             </div>
                           </div>
-                          <ArrowRight size={13} color="#8F8881" />
+                          <ChevronRight size={14} color="var(--text-muted)" />
                         </div>
                       ))}
 
@@ -606,34 +627,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <button
                           type="button"
                           onClick={scrollToProducts}
-                          style={{
-                            width: '100%',
-                            padding: '0.5rem',
-                            marginTop: '0.3rem',
-                            border: '1px solid rgba(28, 25, 23, 0.1)',
-                            background: '#FAF5F0',
-                            color: '#1C1917',
-                            borderRadius: '6px',
-                            fontSize: '0.76rem',
-                            fontWeight: 600,
-                            letterSpacing: '0.04em',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '4px',
-                          }}
+                          className="live-search-cta"
                         >
                           ดูผลลัพธ์ทั้งหมด ({searchResults.length} ชิ้น) <ArrowRight size={12} />
                         </button>
                       )}
                     </div>
                   ) : (
-                    <div style={{ padding: '1.25rem 0.75rem', textAlign: 'center' }}>
+                    <div style={{ padding: '1.35rem 0.75rem', textAlign: 'center' }}>
                       <div style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                         ไม่พบสินค้าที่ตรงกับ "{searchQuery}"
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#8F8881', marginTop: '4px' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                         ลองค้นหาด้วยคำอื่น เช่น เซรั่ม, ครีม, ลิป, Cica
                       </div>
                     </div>
@@ -760,86 +765,116 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="auth-btn-text">เข้าสู่ระบบ</span>
               </button>
             ) : (
-              <div style={{ position: 'relative' }} className="desktop-user-menu">
+              <div ref={userMenuRef} style={{ position: 'relative' }} className="desktop-user-menu">
                 <button
+                  type="button"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="btn-icon btn-ghost"
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="menu"
+                  className={`ios-glass-select-trigger is-pill is-sm ${userMenuOpen ? 'is-open' : ''}`}
                   style={{
-                    border: role === 'admin' ? '2px solid #0284C7' : '2px solid var(--pink-300)',
-                    overflow: 'hidden',
-                    width: 40,
-                    height: 40,
+                    padding: '3px 10px 3px 4px',
+                    gap: '0.45rem',
+                    borderColor: role === 'admin' ? 'rgba(0, 122, 255, 0.45)' : undefined,
                   }}
                 >
-                  {profile.avatar_url ? (
-                    <img
-                      src={profile.avatar_url}
-                      alt={profile.full_name}
-                      onError={handleImageError}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        background: 'linear-gradient(135deg, #FFD1DC 0%, #BFEFFF 100%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 700,
-                        color: '#BE123C',
-                        fontSize: '0.9rem',
-                      }}
-                    >
-                      {profile.full_name?.charAt(0) || 'U'}
-                    </div>
-                  )}
+                  <div
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: '50%',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                      border: role === 'admin' ? '1.5px solid var(--ios-blue)' : '1.5px solid rgba(255, 45, 117, 0.4)',
+                    }}
+                  >
+                    {profile.avatar_url ? (
+                      <img
+                        src={profile.avatar_url}
+                        alt={profile.full_name}
+                        onError={handleImageError}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          background: 'var(--ios-accent-gradient)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 700,
+                          color: '#FFFFFF',
+                          fontSize: '0.82rem',
+                        }}
+                      >
+                        {profile.full_name?.charAt(0) || 'U'}
+                      </div>
+                    )}
+                  </div>
+                  <ChevronDown
+                    size={14}
+                    className={`ios-glass-select-chevron ${userMenuOpen ? 'is-rotated' : ''}`}
+                  />
                 </button>
 
               {userMenuOpen && (
                 <div
-                  className="glass-card animate-dropdown"
+                  role="menu"
+                  className="navbar-user-dropdown animate-dropdown"
                   style={{
                     position: 'absolute',
-                    top: '115%',
+                    top: 'calc(100% + 10px)',
                     right: 0,
-                    width: '270px',
-                    padding: '0.85rem',
-                    zIndex: 600,
-                    boxShadow: '0 16px 36px rgba(0, 0, 0, 0.15)',
-                    border: '1px solid rgba(255, 209, 220, 0.8)',
+                    width: '286px',
+                    zIndex: 1200,
                   }}
                 >
                   {/* User Profile Mini Header */}
                   <div
                     style={{
-                      borderBottom: '1px solid #F3F4F6',
-                      paddingBottom: '0.75rem',
-                      marginBottom: '0.75rem',
+                      padding: '0.65rem 0.7rem',
+                      marginBottom: '0.4rem',
+                      borderRadius: '18px',
+                      background: 'var(--ios-glass-recessed)',
+                      border: '1px solid var(--ios-glass-stroke)',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                       <div
                         style={{
-                          width: 34,
-                          height: 34,
+                          width: 38,
+                          height: 38,
                           borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #FFD1DC 0%, #BFEFFF 100%)',
+                          background: 'var(--ios-accent-gradient)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           fontWeight: 700,
-                          color: '#BE123C',
+                          color: '#FFFFFF',
+                          flexShrink: 0,
+                          boxShadow: '0 4px 12px rgba(255, 45, 117, 0.28)',
+                          overflow: 'hidden',
                         }}
                       >
-                        {profile?.full_name ? profile.full_name.charAt(0) : 'U'}
+                        {profile.avatar_url ? (
+                          <img
+                            src={profile.avatar_url}
+                            alt={profile.full_name}
+                            onError={handleImageError}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                        ) : (
+                          profile?.full_name ? profile.full_name.charAt(0) : 'U'
+                        )}
                       </div>
-                      <div style={{ overflow: 'hidden' }}>
+                      <div style={{ overflow: 'hidden', minWidth: 0 }}>
                         <div
                           style={{
-                            fontWeight: 600,
-                            fontSize: '0.9rem',
+                            fontWeight: 700,
+                            fontSize: '0.88rem',
+                            color: 'var(--text-primary)',
                             whiteSpace: 'nowrap',
                             textOverflow: 'ellipsis',
                             overflow: 'hidden',
@@ -849,7 +884,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         </div>
                         <span
                           className={`badge ${role === 'admin' ? 'badge-blue' : 'badge-pink'}`}
-                          style={{ fontSize: '0.68rem', marginTop: '2px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                          style={{ fontSize: '0.66rem', marginTop: '3px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                         >
                           {role === 'admin' ? (
                             <><Shield size={10} /> ผู้ดูแลระบบ (Admin)</>
@@ -862,80 +897,90 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
 
                   {/* Menu Items */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                     {role === 'admin' && (
                       <button
+                        type="button"
+                        role="menuitem"
                         onClick={() => {
                           setUserMenuOpen(false);
                           onOpenAdmin();
                         }}
-                        className="btn btn-ghost"
-                        style={{
-                          justifyContent: 'flex-start',
-                          padding: '0.5rem 0.75rem',
-                          color: '#0284C7',
-                          fontWeight: 600,
-                          fontSize: '0.88rem',
-                        }}
+                        className="ios-popover-row"
                       >
-                        <Shield size={16} /> ระบบหลังบ้าน (Admin Dashboard)
+                        <span className="ios-popover-row-left">
+                          <span className="ios-popover-icon-pill" style={{ background: 'rgba(0, 122, 255, 0.14)', color: 'var(--ios-blue)' }}>
+                            <Shield size={15} />
+                          </span>
+                          <span>ระบบหลังบ้าน (Admin)</span>
+                        </span>
+                        <ChevronRight size={14} color="var(--text-muted)" />
                       </button>
                     )}
 
                     <button
+                      type="button"
+                      role="menuitem"
                       onClick={() => {
                         setUserMenuOpen(false);
                         onOpenProfile();
                       }}
-                      className="btn btn-ghost"
-                      style={{
-                        justifyContent: 'flex-start',
-                        padding: '0.5rem 0.75rem',
-                        fontSize: '0.88rem',
-                      }}
+                      className="ios-popover-row"
                     >
-                      <Package size={16} /> คำสั่งซื้อและโปรไฟล์
+                      <span className="ios-popover-row-left">
+                        <span className="ios-popover-icon-pill" style={{ background: 'rgba(52, 199, 89, 0.14)', color: 'var(--ios-green)' }}>
+                          <Package size={15} />
+                        </span>
+                        <span>คำสั่งซื้อและโปรไฟล์</span>
+                      </span>
+                      <ChevronRight size={14} color="var(--text-muted)" />
                     </button>
 
                     {onOpenMemberPage && (
                       <button
+                        type="button"
+                        role="menuitem"
                         onClick={() => {
                           setUserMenuOpen(false);
                           onOpenMemberPage();
                         }}
-                        className="btn btn-ghost"
-                        style={{
-                          justifyContent: 'flex-start',
-                          padding: '0.5rem 0.75rem',
-                          fontSize: '0.88rem',
-                          color: '#C73D62',
-                          fontWeight: 700,
-                        }}
+                        className="ios-popover-row"
                       >
-                        <Crown size={16} color="#C73D62" /> หน้าสมาชิก SORA CLUB
+                        <span className="ios-popover-row-left">
+                          <span className="ios-popover-icon-pill" style={{ background: 'var(--ios-accent-soft)', color: 'var(--ios-accent)' }}>
+                            <Crown size={15} />
+                          </span>
+                          <span>หน้าสมาชิก SORA CLUB</span>
+                        </span>
+                        <ChevronRight size={14} color="var(--text-muted)" />
                       </button>
                     )}
 
                     {onOpenCouponCenter && (
                       <button
+                        type="button"
+                        role="menuitem"
                         onClick={() => {
                           setUserMenuOpen(false);
                           onOpenCouponCenter();
                         }}
-                        className="btn btn-ghost"
-                        style={{
-                          justifyContent: 'flex-start',
-                          padding: '0.5rem 0.75rem',
-                          fontSize: '0.88rem',
-                          color: '#BE123C',
-                          fontWeight: 600,
-                        }}
+                        className="ios-popover-row"
                       >
-                        <Ticket size={16} /> กระเป๋าคูปองส่วนลด
+                        <span className="ios-popover-row-left">
+                          <span className="ios-popover-icon-pill" style={{ background: 'rgba(175, 82, 222, 0.14)', color: '#AF52DE' }}>
+                            <Ticket size={15} />
+                          </span>
+                          <span>กระเป๋าคูปองส่วนลด</span>
+                        </span>
+                        <ChevronRight size={14} color="var(--text-muted)" />
                       </button>
                     )}
 
+                    <div className="ios-popover-divider" />
+
                     <button
+                      type="button"
+                      role="menuitem"
                       onClick={() => {
                         setUserMenuOpen(false);
                         if (profile) {
@@ -944,15 +989,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                           onOpenAuth();
                         }
                       }}
-                      className="btn btn-ghost"
-                      style={{
-                        justifyContent: 'flex-start',
-                        padding: '0.5rem 0.75rem',
-                        fontSize: '0.88rem',
-                        color: '#EF4444',
-                      }}
+                      className="ios-popover-row is-danger"
                     >
-                      <LogOut size={16} /> {profile ? 'ออกจากระบบ' : 'เข้าสู่ระบบ'}
+                      <span className="ios-popover-row-left">
+                        <span className="ios-popover-icon-pill" style={{ background: 'rgba(239, 68, 68, 0.13)', color: '#EF4444' }}>
+                          <LogOut size={15} />
+                        </span>
+                        <span>{profile ? 'ออกจากระบบ' : 'เข้าสู่ระบบ'}</span>
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -977,8 +1021,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div style={{ position: 'relative' }}>
             <Search
               size={16}
-              color={isSearchFocused ? '#E11D48' : '#9CA3AF'}
-              style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', transition: 'color 0.2s' }}
+              color={isSearchFocused ? 'var(--ios-accent)' : 'var(--text-muted)'}
+              style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', transition: 'color 0.2s', zIndex: 2, pointerEvents: 'none' }}
             />
             <input
               type="text"
@@ -1001,7 +1045,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 paddingRight: searchQuery ? '2.2rem' : '1rem',
                 borderRadius: '9999px',
                 fontSize: '0.85rem',
-                border: isSearchFocused ? '1.5px solid #F43F5E' : '1.5px solid #E5E7EB',
+                borderColor: isSearchFocused ? 'var(--ios-accent)' : undefined,
               }}
             />
             {searchQuery && (
@@ -1031,132 +1075,124 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          {/* Mobile Live Search Dropdown */}
+          {/* Mobile Live Search Dropdown — iOS 27 Liquid Glass Popover */}
           {isSearchFocused && cleanQ.length > 0 && (
             <div
-              className="live-search-dropdown animate-pop"
+              className="live-search-dropdown animate-dropdown"
               style={{
                 position: 'absolute',
-                top: 'calc(100% + 6px)',
+                top: 'calc(100% + 8px)',
                 left: 0,
                 right: 0,
-                background: '#FFFFFF',
-                borderRadius: '16px',
-                boxShadow: '0 14px 35px rgba(0, 0, 0, 0.18)',
-                border: '1.5px solid rgba(255, 209, 220, 0.85)',
+                borderRadius: '22px',
                 zIndex: 1200,
-                padding: '0.55rem',
-                maxHeight: '340px',
-                overflowY: 'auto',
+                padding: '0.6rem',
+                overflow: 'hidden',
               }}
             >
               <div
                 style={{
-                  padding: '0.3rem 0.4rem 0.4rem',
-                  fontSize: '0.74rem',
-                  color: '#6B7280',
-                  fontWeight: 600,
+                  padding: '0.3rem 0.5rem 0.45rem',
+                  fontSize: '0.73rem',
+                  color: 'var(--text-muted)',
+                  fontWeight: 700,
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  borderBottom: '1px solid #F3F4F6',
+                  borderBottom: '1px solid var(--ios-glass-stroke)',
                   marginBottom: '0.35rem',
                 }}
               >
                 <span>ผลการค้นหา ({searchResults.length} ชิ้น)</span>
                 {searchResults.length > 0 && (
-                  <span
-                    onClick={scrollToProducts}
-                    style={{ color: '#E11D48', cursor: 'pointer', fontWeight: 700 }}
-                  >
-                    ดูทั้งหมด
-                  </span>
-                )}
-              </div>
-
-              {searchResults.length > 0 ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                  {searchResults.slice(0, 4).map((prod) => (
-                    <div
-                      key={prod.id}
-                      onClick={() => {
-                        if (onSelectProduct) {
-                          onSelectProduct(prod);
-                          setIsSearchFocused(false);
-                        }
-                      }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.65rem',
-                        padding: '0.45rem 0.5rem',
-                        borderRadius: '12px',
-                        cursor: 'pointer',
-                        background: '#FAF5F7',
-                      }}
-                    >
-                      <img
-                        src={prod.images[0]}
-                        alt={prod.name}
-                        onError={handleImageError}
-                        style={{ width: '38px', height: '38px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }}
-                      />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1F2937', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {prod.name}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-                          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#E11D48' }}>
-                            ฿{(prod.discount_price || prod.price).toLocaleString()}
-                          </span>
-                          {prod.stock_quantity <= 0 ? (
-                            <span style={{ fontSize: '0.66rem', color: '#DC2626', background: '#FEE2E2', padding: '1px 7px', borderRadius: '9999px', fontWeight: 700, marginLeft: 'auto' }}>
-                              สินค้าหมด
-                            </span>
-                          ) : prod.stock_quantity <= 5 ? (
-                            <span style={{ fontSize: '0.66rem', color: '#B45309', background: '#FEF3C7', padding: '1px 7px', borderRadius: '9999px', fontWeight: 600, marginLeft: 'auto' }}>
-                              เหลือ {prod.stock_quantity} ชิ้น
-                            </span>
-                          ) : (
-                            <span style={{ fontSize: '0.66rem', color: '#059669', background: '#ECFDF5', padding: '1px 7px', borderRadius: '9999px', fontWeight: 600, marginLeft: 'auto' }}>
-                              คงเหลือ {prod.stock_quantity}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <ArrowRight size={13} color="#9CA3AF" />
-                    </div>
-                  ))}
-
                   <button
                     type="button"
                     onClick={scrollToProducts}
                     style={{
-                      width: '100%',
-                      padding: '0.55rem',
-                      marginTop: '0.25rem',
+                      background: 'none',
                       border: 'none',
-                      background: 'linear-gradient(135deg, #FFE4E6 0%, #FFD1DC 100%)',
-                      color: '#BE123C',
-                      borderRadius: '9999px',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
+                      color: 'var(--ios-accent-deep)',
                       cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '4px',
+                      fontWeight: 700,
+                      fontSize: '0.74rem',
+                      padding: 0,
                     }}
+                  >
+                    ดูทั้งหมด
+                  </button>
+                )}
+              </div>
+
+              {searchResults.length > 0 ? (
+                <>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', maxHeight: '250px', overflowY: 'auto' }}>
+                    {searchResults.slice(0, 4).map((prod) => (
+                      <div
+                        key={prod.id}
+                        onClick={() => {
+                          if (onSelectProduct) {
+                            onSelectProduct(prod);
+                            setIsSearchFocused(false);
+                          }
+                        }}
+                        className="live-search-row"
+                      >
+                        <img
+                          src={prod.images[0]}
+                          alt={prod.name}
+                          onError={handleImageError}
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '11px',
+                            objectFit: 'cover',
+                            flexShrink: 0,
+                            border: '1px solid var(--ios-glass-stroke)',
+                          }}
+                        />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontSize: '0.83rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {prod.name}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--ios-accent-deep)' }}>
+                              ฿{(prod.discount_price || prod.price).toLocaleString()}
+                            </span>
+                            {prod.stock_quantity <= 0 ? (
+                              <span style={{ fontSize: '0.66rem', color: '#EF4444', background: 'rgba(239, 68, 68, 0.14)', padding: '1px 7px', borderRadius: '9999px', fontWeight: 700, marginLeft: 'auto' }}>
+                                สินค้าหมด
+                              </span>
+                            ) : prod.stock_quantity <= 5 ? (
+                              <span style={{ fontSize: '0.66rem', color: '#F59E0B', background: 'rgba(245, 158, 11, 0.14)', padding: '1px 7px', borderRadius: '9999px', fontWeight: 600, marginLeft: 'auto' }}>
+                                เหลือ {prod.stock_quantity} ชิ้น
+                              </span>
+                            ) : (
+                              <span style={{ fontSize: '0.66rem', color: 'var(--ios-green)', background: 'rgba(52, 199, 89, 0.14)', padding: '1px 7px', borderRadius: '9999px', fontWeight: 600, marginLeft: 'auto' }}>
+                                คงเหลือ {prod.stock_quantity}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <ChevronRight size={14} color="var(--text-muted)" />
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={scrollToProducts}
+                    className="live-search-cta"
+                    style={{ marginTop: '0.45rem' }}
                   >
                     ดูผลลัพธ์ทั้งหมดในร้าน ({searchResults.length} ชิ้น) <ArrowRight size={13} />
                   </button>
-                </div>
+                </>
               ) : (
-                <div style={{ padding: '1rem', textAlign: 'center' }}>
+                <div style={{ padding: '1.1rem', textAlign: 'center' }}>
                   <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                     ไม่พบสินค้าที่ตรงกับ "{searchQuery}"
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: '#9CA3AF', marginTop: '3px' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '3px' }}>
                     ลองค้นหาด้วยคำอื่น เช่น เซรั่ม, ครีม, ลิป
                   </div>
                 </div>
@@ -1165,159 +1201,160 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
-        {/* Mobile Slide-down Navigation Drawer */}
+        {/* Mobile Floating Liquid Glass Sheet Dropdown */}
         {mobileMenuOpen && (
           <>
-            <div
-              className="mobile-drawer-backdrop"
-              onClick={() => setMobileMenuOpen(false)}
-              style={{
-                position: 'fixed',
-                inset: 0,
-                top: '110px',
-                background: 'rgba(15, 23, 42, 0.45)',
-                backdropFilter: 'blur(4px)',
-                zIndex: 550,
-              }}
-            />
+            {createPortal(
+              <div
+                className="mobile-drawer-backdrop"
+                onClick={() => setMobileMenuOpen(false)}
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  background: 'rgba(10, 10, 18, 0.42)',
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
+                  zIndex: 990,
+                }}
+              />,
+              document.body
+            )}
             <div
               className="mobile-nav-drawer animate-dropdown"
               style={{
                 position: 'absolute',
-                top: '100%',
-                left: 0,
-                right: 0,
-                background: '#FFFFFF',
-                borderBottom: '2px solid rgba(255, 209, 220, 0.8)',
-                boxShadow: '0 20px 35px rgba(0, 0, 0, 0.15)',
-                padding: '1.25rem',
-                zIndex: 560,
-                maxHeight: '75vh',
+                top: 'calc(100% + 8px)',
+                left: '10px',
+                right: '10px',
+                borderRadius: '26px',
+                padding: '0.85rem',
+                zIndex: 1005,
+                maxHeight: '76vh',
                 overflowY: 'auto',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '0.75rem',
+                gap: '0.55rem',
               }}
             >
               {/* Quick Links */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <a
                   href="#all-products"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="btn btn-ghost mobile-drawer-link-row"
-                  style={{ justifyContent: 'flex-start', fontSize: '0.95rem', fontWeight: 600, padding: '0.65rem 0.85rem', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  className="ios-popover-row mobile-drawer-link-row"
                 >
-                  <Sparkles size={16} color="#F43F5E" />
-                  <span>สินค้าทั้งหมด</span>
+                  <span className="ios-popover-row-left">
+                    <span className="ios-popover-icon-pill" style={{ background: 'var(--ios-accent-soft)', color: 'var(--ios-accent)' }}>
+                      <Sparkles size={15} />
+                    </span>
+                    <span>สินค้าทั้งหมด</span>
+                  </span>
+                  <ChevronRight size={15} color="var(--text-muted)" />
                 </a>
                 <a
                   href="#flash-sale"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="btn btn-ghost mobile-drawer-link-row"
-                  style={{ justifyContent: 'flex-start', fontSize: '0.95rem', fontWeight: 600, color: '#E11D48', padding: '0.65rem 0.85rem', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  className="ios-popover-row mobile-drawer-link-row"
                 >
-                  <Flame size={16} color="#E11D48" />
-                  <span>Flash Sale ดีลเด็ด</span>
+                  <span className="ios-popover-row-left">
+                    <span className="ios-popover-icon-pill" style={{ background: 'rgba(255, 59, 48, 0.14)', color: '#FF3B30' }}>
+                      <Flame size={15} />
+                    </span>
+                    <span style={{ color: 'var(--ios-accent-deep)' }}>Flash Sale ดีลเด็ด</span>
+                  </span>
+                  <ChevronRight size={15} color="var(--text-muted)" />
                 </a>
                 <a
                   href="#categories"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="btn btn-ghost mobile-drawer-link-row"
-                  style={{ justifyContent: 'flex-start', fontSize: '0.95rem', fontWeight: 600, padding: '0.65rem 0.85rem', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  className="ios-popover-row mobile-drawer-link-row"
                 >
-                  <Layers size={16} color="#0284C7" />
-                  <span>หมวดหมู่สินค้า</span>
+                  <span className="ios-popover-row-left">
+                    <span className="ios-popover-icon-pill" style={{ background: 'rgba(0, 122, 255, 0.14)', color: 'var(--ios-blue)' }}>
+                      <Layers size={15} />
+                    </span>
+                    <span>หมวดหมู่สินค้า</span>
+                  </span>
+                  <ChevronRight size={15} color="var(--text-muted)" />
                 </a>
                 {onOpenMemberPage && (
                   <button
+                    type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       onOpenMemberPage();
                     }}
-                    className="btn btn-ghost mobile-drawer-link-row"
-                    style={{
-                      justifyContent: 'flex-start',
-                      fontSize: '0.95rem',
-                      fontWeight: 700,
-                      color: '#C73D62',
-                      padding: '0.65rem 0.85rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                    }}
+                    className="ios-popover-row mobile-drawer-link-row"
                   >
-                    <Crown size={16} color="#C73D62" />
-                    <span>หน้าสมาชิก SORA CLUB</span>
+                    <span className="ios-popover-row-left">
+                      <span className="ios-popover-icon-pill" style={{ background: 'var(--ios-accent-soft)', color: 'var(--ios-accent)' }}>
+                        <Crown size={15} />
+                      </span>
+                      <span style={{ color: 'var(--ios-accent-deep)', fontWeight: 700 }}>หน้าสมาชิก SORA CLUB</span>
+                    </span>
+                    <ChevronRight size={15} color="var(--text-muted)" />
                   </button>
                 )}
                 {onOpenCouponCenter && (
                   <button
+                    type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       onOpenCouponCenter();
                     }}
-                    className="btn btn-ghost mobile-drawer-link-row"
-                    style={{
-                      justifyContent: 'flex-start',
-                      fontSize: '0.95rem',
-                      fontWeight: 600,
-                      color: '#C73D62',
-                      padding: '0.65rem 0.85rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                    }}
+                    className="ios-popover-row mobile-drawer-link-row"
                   >
-                    <Ticket size={16} color="#C73D62" />
-                    <span>ศูนย์รวมคูปองส่วนลด</span>
+                    <span className="ios-popover-row-left">
+                      <span className="ios-popover-icon-pill" style={{ background: 'rgba(175, 82, 222, 0.14)', color: '#AF52DE' }}>
+                        <Ticket size={15} />
+                      </span>
+                      <span>ศูนย์รวมคูปองส่วนลด</span>
+                    </span>
+                    <ChevronRight size={15} color="var(--text-muted)" />
                   </button>
                 )}
                 {isHalloweenMode && (
                   <button
+                    type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       onOpenTrickOrTreat();
                     }}
-                    className="btn"
+                    className="ios-popover-row"
                     style={{
-                      justifyContent: 'flex-start',
-                      fontSize: '0.92rem',
-                      fontWeight: 700,
-                      background: 'linear-gradient(135deg, #FDF4FF 0%, #FFE4E6 100%)',
-                      border: '1.5px solid #FBCFE8',
-                      color: '#9333EA',
-                      padding: '0.65rem 0.85rem',
-                      borderRadius: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
+                      background: 'rgba(175, 82, 222, 0.12)',
+                      borderColor: 'rgba(175, 82, 222, 0.25)',
                     }}
                   >
-                    <CutePumpkinIcon size={18} />
-                    <span>สุ่มโค้ดลับ Trick or Treat</span>
+                    <span className="ios-popover-row-left">
+                      <span className="ios-popover-icon-pill" style={{ background: 'rgba(175, 82, 222, 0.18)' }}>
+                        <CutePumpkinIcon size={16} />
+                      </span>
+                      <span>สุ่มโค้ดลับ Trick or Treat</span>
+                    </span>
+                    <ChevronRight size={15} color="var(--text-muted)" />
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     onOpenSkinQuiz();
                   }}
-                  className="btn btn-outline"
+                  className="ios-popover-row"
                   style={{
-                    justifyContent: 'flex-start',
-                    fontSize: '0.92rem',
-                    fontWeight: 600,
-                    borderColor: '#BFEFFF',
-                    background: 'rgba(224, 244, 255, 0.4)',
-                    color: '#0284C7',
-                    padding: '0.65rem 0.85rem',
-                    borderRadius: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
+                    background: 'rgba(0, 122, 255, 0.1)',
+                    borderColor: 'rgba(0, 122, 255, 0.2)',
+                    marginTop: '3px',
                   }}
                 >
-                  <Sparkles size={16} /> เช็กสภาพผิว & ค้นหารูทีน
+                  <span className="ios-popover-row-left">
+                    <span className="ios-popover-icon-pill" style={{ background: 'rgba(0, 122, 255, 0.16)', color: 'var(--ios-blue)' }}>
+                      <Sparkles size={15} />
+                    </span>
+                    <span style={{ color: 'var(--ios-blue)' }}>เช็กสภาพผิว & ค้นหารูทีน</span>
+                  </span>
+                  <ChevronRight size={15} color="var(--ios-blue)" />
                 </button>
               </div>
 
@@ -1327,105 +1364,146 @@ export const Navbar: React.FC<NavbarProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '0.75rem 0.85rem',
-                  borderRadius: '14px',
-                  background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
-                  border: '1px solid var(--border-light)',
-                  margin: '0.35rem 0',
+                  padding: '0.68rem 0.85rem',
+                  borderRadius: '16px',
+                  background: 'var(--ios-glass-recessed)',
+                  border: '1px solid var(--ios-glass-stroke)',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 600 }}>
-                  {isDark ? <Moon size={18} color="#7ED4FC" /> : <Sun size={18} color="#F59E0B" />}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  {isDark ? <Moon size={17} color="#64D2FF" /> : <Sun size={17} color="#F59E0B" />}
                   <span>{isDark ? 'โหมดมืด (Dark Mode)' : 'โหมดสว่าง (Light Mode)'}</span>
                 </div>
                 <button
                   type="button"
                   onClick={toggleTheme}
                   style={{
-                    width: '46px',
-                    height: '26px',
+                    width: '48px',
+                    height: '28px',
                     borderRadius: '9999px',
-                    background: isDark ? 'linear-gradient(135deg, #38BDF8 0%, #0284C7 100%)' : '#CBD5E1',
+                    background: isDark ? 'linear-gradient(135deg, #38BDF8 0%, #0A84FF 100%)' : 'rgba(120, 120, 128, 0.28)',
                     border: 'none',
                     padding: '2px',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: isDark ? 'flex-end' : 'flex-start',
-                    transition: 'all 0.3s ease',
-                    boxShadow: isDark ? '0 0 10px rgba(56, 189, 248, 0.4)' : 'none',
+                    transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+                    boxShadow: isDark ? '0 0 12px rgba(10, 132, 255, 0.42)' : 'inset 0 1px 2px rgba(0,0,0,0.12)',
                   }}
                   aria-label="สลับโหมดมืด/สว่าง"
                 >
                   <div
                     style={{
-                      width: '22px',
-                      height: '22px',
+                      width: '24px',
+                      height: '24px',
                       borderRadius: '50%',
                       background: '#FFFFFF',
-                      boxShadow: '0 2px 5px rgba(0,0,0,0.25)',
-                      transition: 'transform 0.25s ease',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.24)',
                     }}
                   />
                 </button>
               </div>
 
               {/* User Account & Links */}
-              <div style={{ borderTop: '1px solid #F3F4F6', paddingTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              <div style={{ borderTop: '1px solid var(--ios-glass-stroke)', paddingTop: '0.6rem', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 {profile ? (
                   <>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.4rem 0.5rem' }}>
-                      <div style={{ width: 34, height: 34, borderRadius: '50%', background: '#FFD1DC', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: '#BE123C' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.65rem',
+                        padding: '0.55rem 0.65rem',
+                        borderRadius: '16px',
+                        background: 'var(--ios-glass-recessed)',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: '50%',
+                          background: 'var(--ios-accent-gradient)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 700,
+                          color: '#FFFFFF',
+                          flexShrink: 0,
+                        }}
+                      >
                         {profile.full_name?.charAt(0) || 'U'}
                       </div>
                       <div style={{ overflow: 'hidden' }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.9rem', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{profile.full_name}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#9CA3AF', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                          {profile.full_name}
+                        </div>
+                        <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                           {role === 'admin' ? 'ผู้ดูแลระบบ (Admin)' : 'สมาชิกระดับพรีเมียม'}
                         </div>
                       </div>
                     </div>
                     <button
+                      type="button"
                       onClick={() => {
                         setMobileMenuOpen(false);
                         onOpenProfile();
                       }}
-                      className="btn btn-ghost"
-                      style={{ justifyContent: 'flex-start', padding: '0.55rem 0.75rem', fontSize: '0.88rem' }}
+                      className="ios-popover-row"
                     >
-                      <Package size={16} /> คำสั่งซื้อและโปรไฟล์
+                      <span className="ios-popover-row-left">
+                        <span className="ios-popover-icon-pill" style={{ background: 'rgba(52, 199, 89, 0.14)', color: 'var(--ios-green)' }}>
+                          <Package size={15} />
+                        </span>
+                        <span>คำสั่งซื้อและโปรไฟล์</span>
+                      </span>
+                      <ChevronRight size={15} color="var(--text-muted)" />
                     </button>
                     {role === 'admin' && (
                       <button
+                        type="button"
                         onClick={() => {
                           setMobileMenuOpen(false);
                           onOpenAdmin();
                         }}
-                        className="btn btn-ghost"
-                        style={{ justifyContent: 'flex-start', padding: '0.55rem 0.75rem', fontSize: '0.88rem', color: '#0284C7' }}
+                        className="ios-popover-row"
                       >
-                        <Shield size={16} /> แดชบอร์ดผู้ดูแลระบบ
+                        <span className="ios-popover-row-left">
+                          <span className="ios-popover-icon-pill" style={{ background: 'rgba(0, 122, 255, 0.14)', color: 'var(--ios-blue)' }}>
+                            <Shield size={15} />
+                          </span>
+                          <span>แดชบอร์ดผู้ดูแลระบบ</span>
+                        </span>
+                        <ChevronRight size={15} color="var(--text-muted)" />
                       </button>
                     )}
                     <button
+                      type="button"
                       onClick={() => {
                         setMobileMenuOpen(false);
                         logout();
                       }}
-                      className="btn btn-ghost"
-                      style={{ justifyContent: 'flex-start', padding: '0.55rem 0.75rem', fontSize: '0.88rem', color: '#EF4444' }}
+                      className="ios-popover-row is-danger"
                     >
-                      <LogOut size={16} /> ออกจากระบบ
+                      <span className="ios-popover-row-left">
+                        <span className="ios-popover-icon-pill" style={{ background: 'rgba(239, 68, 68, 0.13)', color: '#EF4444' }}>
+                          <LogOut size={15} />
+                        </span>
+                        <span>ออกจากระบบ</span>
+                      </span>
                     </button>
                   </>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       onOpenAuth();
                     }}
                     className="btn btn-primary"
-                    style={{ width: '100%', justifyContent: 'center', padding: '0.65rem' }}
+                    style={{ width: '100%', justifyContent: 'center', padding: '0.72rem' }}
                   >
                     <User size={16} /> เข้าสู่ระบบ / สมัครสมาชิก
                   </button>
@@ -1438,9 +1516,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       <style>{`
         .desktop-search-input:focus {
-          border-color: #F43F5E !important;
-          box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15) !important;
-          background: #FFFFFF !important;
+          border-color: var(--ios-accent) !important;
+          box-shadow: 0 0 0 3px rgba(255, 45, 117, 0.16) !important;
+          background: var(--ios-glass-bg-elevated) !important;
         }
         @media (min-width: 1080px) {
           .desktop-search { display: block !important; }

@@ -23,6 +23,7 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { placeNewOrder } from '../../services/api';
 import { showToast } from '../common/Toast';
+import { GlassCombobox } from '../common/GlassSelect';
 import { generatePromptPayQR, PROMPTPAY_PHONE_FORMATTED, PROMPTPAY_NAME } from '../../utils/promptpay';
 import { printOrderReceipt } from '../../utils/printDocuments';
 import {
@@ -498,19 +499,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                     </div>
                     <div>
                       <label className="form-label">จังหวัด *</label>
-                      <input
-                        type="text"
+                      <GlassCombobox
                         required
-                        list="thai-provinces-datalist"
+                        placeholder="เลือกหรือพิมพ์ชื่อจังหวัด *"
                         value={address.province}
-                        onChange={(e) => setAddress({ ...address, province: e.target.value })}
-                        className="form-input"
+                        onChange={(val) => setAddress({ ...address, province: val })}
+                        options={THAI_PROVINCES}
                       />
-                      <datalist id="thai-provinces-datalist">
-                        {THAI_PROVINCES.map((prov) => (
-                          <option key={prov} value={prov} />
-                        ))}
-                      </datalist>
                     </div>
                   </div>
 

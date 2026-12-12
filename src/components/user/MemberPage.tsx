@@ -29,6 +29,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
+import { GlassCombobox } from '../common/GlassSelect';
 import {
   fetchOrders,
   customerCancelOrder,
@@ -1547,20 +1548,13 @@ export const MemberPage: React.FC<MemberPageProps> = ({
                       }}
                       className="form-input"
                     />
-                    <input
-                      type="text"
+                    <GlassCombobox
                       required
-                      list="member-thai-provinces"
                       placeholder="จังหวัด *"
                       value={newAddr.province}
-                      onChange={(e) => setNewAddr({ ...newAddr, province: e.target.value })}
-                      className="form-input"
+                      onChange={(val) => setNewAddr({ ...newAddr, province: val })}
+                      options={THAI_PROVINCES}
                     />
-                    <datalist id="member-thai-provinces">
-                      {THAI_PROVINCES.map((p) => (
-                        <option key={p} value={p} />
-                      ))}
-                    </datalist>
                   </div>
                   <button type="submit" className="btn btn-primary btn-sm" style={{ borderRadius: '9999px' }}>
                     บันทึกที่อยู่ลงสมุด

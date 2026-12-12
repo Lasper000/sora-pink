@@ -1,6 +1,16 @@
 import React from 'react';
 import type { Category, FilterState, SkinType, SkinConcern } from '../../types';
-import { RotateCcw, Check, Droplet, Sparkles } from 'lucide-react';
+import {
+  RotateCcw,
+  Check,
+  Droplet,
+  Sparkles,
+  Star,
+  ArrowUpDown,
+  ArrowUpNarrowWide,
+  ArrowDownWideNarrow,
+} from 'lucide-react';
+import { GlassSelect, type GlassSelectOption } from '../common/GlassSelect';
 
 interface ProductFilterProps {
   categories: Category[];
@@ -13,6 +23,54 @@ interface ProductFilterProps {
 
 const ALL_SKIN_TYPES: SkinType[] = ['ผิวมัน', 'ผิวแห้ง', 'ผิวผสม', 'ผิวแพ้ง่าย', 'ทุกสภาพผิว'];
 const ALL_SKIN_CONCERNS: SkinConcern[] = ['สิว', 'ความกระจ่างใส', 'ริ้วรอย', 'ความชุ่มชื้น', 'กระชับรูขุมขน'];
+
+const RATING_OPTIONS: GlassSelectOption[] = [
+  {
+    value: '0',
+    label: 'คะแนนทั้งหมด',
+    description: 'แสดงสินค้าทุกระดับคะแนน',
+    icon: <Sparkles size={13} />,
+  },
+  {
+    value: '4.5',
+    label: '4.5 ดาวขึ้นไป',
+    description: 'รีวิวดีเยี่ยมจากผู้ซื้อจริง',
+    icon: <Star size={13} />,
+  },
+  {
+    value: '4.8',
+    label: '4.8 ดาวขึ้นไป',
+    description: 'ระดับ Top Rated ยอดนิยม',
+    icon: <Star size={13} fill="currentColor" />,
+  },
+];
+
+const SORT_OPTIONS: GlassSelectOption[] = [
+  {
+    value: 'featured',
+    label: 'คัดสรรยอดนิยม',
+    description: 'แนะนำโดย Sora Pink Atelier',
+    icon: <Sparkles size={13} />,
+  },
+  {
+    value: 'price_asc',
+    label: 'ราคา: ต่ำ → สูง',
+    description: 'เรียงจากราคาเริ่มต้นคุ้มค่า',
+    icon: <ArrowUpNarrowWide size={13} />,
+  },
+  {
+    value: 'price_desc',
+    label: 'ราคา: สูง → ต่ำ',
+    description: 'เรียงจากพรีเมียมและเซ็ตใหญ่',
+    icon: <ArrowDownWideNarrow size={13} />,
+  },
+  {
+    value: 'rating',
+    label: 'คะแนนรีวิวสูงสุด',
+    description: 'สินค้าที่ลูกค้าประทับใจมากที่สุด',
+    icon: <Star size={13} />,
+  },
+];
 
 export const ProductFilter: React.FC<ProductFilterProps> = ({
   categories,
@@ -71,7 +129,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             whiteSpace: 'nowrap',
           }}
         >
-          <Sparkles size={13} color={filters.categoryId === '' ? '#FFFFFF' : '#C73D62'} /> ทั้งหมด (All)
+          <Sparkles size={13} color={filters.categoryId === '' ? '#FFFFFF' : 'var(--ios-accent)'} /> ทั้งหมด (All)
         </button>
         {categories.map((cat) => (
           <button
@@ -92,8 +150,8 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
       <div className="skin-filter-row">
         {/* Skin Types */}
         <div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', fontWeight: 600, color: '#706064', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.65rem' }}>
-            <Droplet size={14} color="#C73D62" /> เหมาะสำหรับสภาพผิว:
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.65rem' }}>
+            <Droplet size={14} color="var(--ios-accent)" /> เหมาะสำหรับสภาพผิว:
           </label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
             {ALL_SKIN_TYPES.map((type) => {
@@ -101,21 +159,9 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               return (
                 <button
                   key={type}
+                  type="button"
                   onClick={() => toggleSkinType(type)}
-                  style={{
-                    padding: '0.4rem 1rem',
-                    borderRadius: '9999px',
-                    fontSize: '0.8rem',
-                    fontWeight: active ? 600 : 500,
-                    cursor: 'pointer',
-                    border: active ? '1px solid #C73D62' : '1px solid #F0C4CF',
-                    background: active ? 'linear-gradient(135deg, #DF5E7E 0%, #C73D62 100%)' : '#FFF8FA',
-                    color: active ? '#FFFFFF' : '#706064',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    transition: 'all 0.2s ease',
-                  }}
+                  className={`ios-skin-chip ${active ? 'is-active' : ''}`}
                 >
                   {type}
                   {active && <Check size={12} />}
@@ -127,8 +173,8 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
 
         {/* Skin Concerns */}
         <div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', fontWeight: 600, color: '#706064', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.65rem' }}>
-            <Sparkles size={14} color="#C73D62" /> ปัญหาผิวเป้าหมาย:
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.65rem' }}>
+            <Sparkles size={14} color="var(--ios-accent)" /> ปัญหาผิวเป้าหมาย:
           </label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
             {ALL_SKIN_CONCERNS.map((concern) => {
@@ -136,21 +182,9 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               return (
                 <button
                   key={concern}
+                  type="button"
                   onClick={() => toggleSkinConcern(concern)}
-                  style={{
-                    padding: '0.4rem 1rem',
-                    borderRadius: '9999px',
-                    fontSize: '0.8rem',
-                    fontWeight: active ? 600 : 500,
-                    cursor: 'pointer',
-                    border: active ? '1px solid #C73D62' : '1px solid #F0C4CF',
-                    background: active ? 'linear-gradient(135deg, #DF5E7E 0%, #C73D62 100%)' : '#FFF8FA',
-                    color: active ? '#FFFFFF' : '#706064',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    transition: 'all 0.2s ease',
-                  }}
+                  className={`ios-skin-chip ${active ? 'is-active' : ''}`}
                 >
                   {concern}
                   {active && <Check size={11} />}
@@ -163,10 +197,10 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
 
       {/* Bottom Bar: Price, Sort & Reset */}
       <div className="filter-bottom-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem', flexWrap: 'wrap' }}>
           {/* Price Range Slider */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.82rem' }}>
-            <span style={{ color: '#706064', fontWeight: 500 }}>ช่วงราคา:</span>
+            <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>ช่วงราคา:</span>
             <input
               type="range"
               min="200"
@@ -174,52 +208,53 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               step="50"
               value={Math.min(filters.priceRange[1], effectiveMaxPrice)}
               onChange={(e) => onFilterChange({ priceRange: [0, Number(e.target.value)] })}
-              style={{ accentColor: '#DF5E7E', width: '120px' }}
+              style={{ accentColor: 'var(--ios-accent)', width: '120px' }}
             />
-            <span style={{ fontWeight: 600, color: '#C73D62' }}>
+            <span style={{ fontWeight: 700, color: 'var(--ios-accent-deep)' }}>
               สูงสุด ฿{Math.min(filters.priceRange[1], effectiveMaxPrice).toLocaleString()}
             </span>
           </div>
 
-          {/* Rating filter */}
+          {/* Rating GlassSelect Dropdown */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem' }}>
-            <span style={{ color: '#706064', fontWeight: 500 }}>คะแนน:</span>
-            <select
-              value={filters.minRating}
-              onChange={(e) => onFilterChange({ minRating: Number(e.target.value) })}
-              className="form-select"
-              style={{ padding: '0.35rem 1rem', fontSize: '0.8rem', width: 'auto', borderRadius: '9999px', border: '1px solid #F0C4CF' }}
-            >
-              <option value="0">ทั้งหมด</option>
-              <option value="4.5">4.5 ดาวขึ้นไป</option>
-              <option value="4.8">4.8 ดาวขึ้นไป</option>
-            </select>
+            <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>คะแนน:</span>
+            <GlassSelect
+              value={String(filters.minRating)}
+              onChange={(val) => onFilterChange({ minRating: Number(val) })}
+              options={RATING_OPTIONS}
+              leadingIcon={<Star size={13} />}
+              variant="pill"
+              size="sm"
+              minMenuWidth={230}
+              ariaLabel="กรองตามคะแนนรีวิว"
+            />
           </div>
         </div>
 
         {/* Sort & Results Count */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.82rem', color: '#706064' }}>
-            ค้นพบ <strong style={{ color: '#C73D62' }}>{totalResults}</strong> รายการ
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            ค้นพบ <strong style={{ color: 'var(--ios-accent-deep)' }}>{totalResults}</strong> รายการ
           </span>
 
-          <select
+          <GlassSelect
             value={filters.sortBy}
-            onChange={(e) => onFilterChange({ sortBy: e.target.value as FilterState['sortBy'] })}
-            className="form-select"
-            style={{ padding: '0.35rem 1rem', fontSize: '0.82rem', width: 'auto', borderRadius: '9999px', border: '1px solid #F0C4CF' }}
-          >
-            <option value="featured">คัดสรรยอดนิยม (Featured)</option>
-            <option value="price_asc">ราคา: ต่ำ &rarr; สูง</option>
-            <option value="price_desc">ราคา: สูง &rarr; ต่ำ</option>
-            <option value="rating">คะแนนรีวิวสูงสุด</option>
-          </select>
+            onChange={(val) => onFilterChange({ sortBy: val as FilterState['sortBy'] })}
+            options={SORT_OPTIONS}
+            leadingIcon={<ArrowUpDown size={13} />}
+            variant="pill"
+            size="sm"
+            align="right"
+            minMenuWidth={250}
+            ariaLabel="เรียงลำดับสินค้า"
+          />
 
           {hasActiveFilters && (
             <button
+              type="button"
               onClick={onResetFilters}
               className="btn btn-ghost btn-sm"
-              style={{ color: '#C73D62', gap: '4px', fontSize: '0.8rem', fontWeight: 600 }}
+              style={{ color: 'var(--ios-accent-deep)', gap: '4px', fontSize: '0.8rem', fontWeight: 600 }}
             >
               <RotateCcw size={12} /> รีเซ็ตตัวกรอง
             </button>

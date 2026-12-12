@@ -43,6 +43,7 @@ import {
   sendOrderNotificationAlert,
 } from '../../services/api';
 import { showToast } from '../common/Toast';
+import { GlassSelect } from '../common/GlassSelect';
 import { handleImageError, DEFAULT_FALLBACK_IMAGE } from '../../utils/imageFallback';
 import { printShippingLabel, printOrderReceipt, exportOrdersToCSV } from '../../utils/printDocuments';
 import { useAuth } from '../../context/AuthContext';
@@ -587,30 +588,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#E11D48' }}>
                           ฿{order.total_amount.toLocaleString()}
                         </span>
-                        <select
+                        <GlassSelect
                           value={order.order_status}
-                          onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value as Order['order_status'])}
-                          className="form-select"
-                          style={{
-                            padding: '0.35rem 0.75rem',
-                            fontSize: '0.82rem',
-                            fontWeight: 600,
-                            borderRadius: '9999px',
-                            background:
-                              order.order_status === 'delivered'
-                                ? '#ECFDF5'
-                                : order.order_status === 'shipped'
-                                ? '#FFE8EF'
-                                : '#F0F9FF',
-                            borderColor: '#CBD5E1',
-                          }}
-                        >
-                          <option value="pending">รอตรวจสอบและยืนยัน</option>
-                          <option value="processing">กำลังจัดเตรียม</option>
-                          <option value="shipped">จัดส่งแล้ว</option>
-                          <option value="delivered">จัดส่งสำเร็จ</option>
-                          <option value="cancelled">ยกเลิก</option>
-                        </select>
+                          onChange={(val) => handleUpdateOrderStatus(order.id, val as Order['order_status'])}
+                          variant="pill"
+                          size="sm"
+                          align="right"
+                          minMenuWidth={225}
+                          ariaLabel="สถานะคำสั่งซื้อ"
+                          options={[
+                            { value: 'pending', label: 'รอตรวจสอบและยืนยัน', dotColor: '#F59E0B' },
+                            { value: 'processing', label: 'กำลังจัดเตรียม', dotColor: '#007AFF' },
+                            { value: 'shipped', label: 'จัดส่งแล้ว', dotColor: '#FF2D75' },
+                            { value: 'delivered', label: 'จัดส่งสำเร็จ', dotColor: '#34C759' },
+                            { value: 'cancelled', label: 'ยกเลิก', dotColor: '#EF4444' },
+                          ]}
+                        />
                       </div>
                     </div>
 
@@ -1070,15 +1063,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <div>
                   <label className="form-label">ประเภทส่วนลด</label>
-                  <select
+                  <GlassSelect
                     value={promoForm.discountType}
-                    onChange={(e) => setPromoForm({ ...promoForm, discountType: e.target.value as 'amount' | 'percent' | 'shipping' })}
-                    className="form-select"
-                  >
-                    <option value="amount">ลดเป็นจำนวนเงิน (บาท)</option>
-                    <option value="percent">ลดเป็นเปอร์เซ็นต์ (%)</option>
-                    <option value="shipping">ส่งฟรีอย่างเดียว (Free Shipping)</option>
-                  </select>
+                    onChange={(val) => setPromoForm({ ...promoForm, discountType: val as 'amount' | 'percent' | 'shipping' })}
+                    variant="field"
+                    size="md"
+                    minMenuWidth={250}
+                    ariaLabel="ประเภทส่วนลด"
+                    options={[
+                      { value: 'amount', label: 'ลดเป็นจำนวนเงิน (บาท)', description: 'หักส่วนลดเป็นยอดเงินคงที่' },
+                      { value: 'percent', label: 'ลดเป็นเปอร์เซ็นต์ (%)', description: 'หักส่วนลดตามเปอร์เซ็นต์ยอดซื้อ' },
+                      { value: 'shipping', label: 'ส่งฟรีอย่างเดียว (Free Shipping)', description: 'ยกเว้นค่าจัดส่งทั้งออเดอร์' },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="form-label">
@@ -1449,15 +1446,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <div>
                   <label className="form-label">หมวดหมู่ *</label>
-                  <select
-                    value={editingProduct.category_id || categories[0]?.id}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, category_id: e.target.value })}
-                    className="form-select"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
+                  <GlassSelect
+                    value={editingProduct.category_id || categories[0]?.id || ''}
+                    onChange={(val) => setEditingProduct({ ...editingProduct, category_id: val })}
+                    variant="field"
+                    size="md"
+                    minMenuWidth={240}
+                    ariaLabel="หมวดหมู่สินค้า"
+                    options={categories.map((c) => ({
+                      value: c.id,
+                      label: c.name,
+                    }))}
+                  />
                 </div>
               </div>
 

@@ -2968,6 +2968,672 @@ body.dark-theme {
   display: none;
 }
 
+/* ==========================================================================
+   iOS 27 LIQUID GLASS — UNIFIED DROPDOWN, SELECT & POPOVER SYSTEM
+   Covers GlassSelect, GlassCombobox, Navbar User Menu, Live Search,
+   Mobile Nav Sheet, Beauty Concierge Popover (Light + Dark Mode)
+   ========================================================================== */
+
+@keyframes iosGlassMenuDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes iosGlassMenuUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Fallback native <select> polish */
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.35rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2386868B' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 15px 15px;
+}
+
+[data-theme="dark"] .form-select option {
+  background-color: #1A1A26;
+  color: #F5F5F7;
+}
+
+/* GlassSelect Trigger Button */
+.ios-glass-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(29, 29, 31, 0.06),
+    0 3px 12px rgba(18, 18, 30, 0.055);
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+  max-width: 100%;
+  transition:
+    background 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-glass-select-trigger.is-pill {
+  border-radius: var(--radius-full);
+}
+
+.ios-glass-select-trigger.is-field {
+  width: 100%;
+  border-radius: 16px;
+}
+
+.ios-glass-select-trigger.is-sm {
+  padding: 0.42rem 0.85rem 0.42rem 0.9rem;
+  font-size: 0.8rem;
+  min-height: 36px;
+}
+
+.ios-glass-select-trigger.is-md {
+  padding: 0.56rem 0.95rem 0.56rem 1.05rem;
+  font-size: 0.86rem;
+  min-height: 42px;
+}
+
+.ios-glass-select-trigger:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(255, 45, 117, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 6px 18px rgba(255, 45, 117, 0.12);
+}
+
+.ios-glass-select-trigger:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.ios-glass-select-trigger.is-open,
+.ios-glass-select-trigger:focus-visible {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: var(--ios-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 4px rgba(255, 45, 117, 0.15),
+    0 8px 22px rgba(255, 45, 117, 0.14);
+}
+
+.ios-glass-select-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ios-glass-select-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ios-glass-select-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ios-glass-select-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ios-accent);
+  flex-shrink: 0;
+}
+
+.ios-glass-select-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.72);
+}
+
+.ios-glass-select-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.ios-glass-select-trigger:hover .ios-glass-select-chevron,
+.ios-glass-select-trigger.is-open .ios-glass-select-chevron {
+  color: var(--ios-accent);
+}
+
+.ios-glass-select-chevron.is-rotated {
+  transform: rotate(180deg);
+}
+
+/* Floating Portal Menu — Authentic iOS 27 Liquid Glass Sheet */
+.ios-glass-menu {
+  z-index: 2500;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(36px) saturate(220%);
+  -webkit-backdrop-filter: blur(36px) saturate(220%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(29, 29, 31, 0.06),
+    0 22px 54px -8px rgba(18, 18, 30, 0.2),
+    0 6px 18px rgba(255, 45, 117, 0.08);
+  transform-origin: top center;
+  animation: iosGlassMenuDown 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ios-glass-menu.is-upward {
+  transform-origin: bottom center;
+  animation: iosGlassMenuUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-glass-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.72rem 0.5rem;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--ios-glass-stroke);
+}
+
+.ios-glass-menu-scroll {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overscroll-behavior: contain;
+}
+
+.ios-glass-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.56rem 0.75rem;
+  border-radius: 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.14s ease;
+}
+
+.ios-glass-menu-item:hover:not(:disabled),
+.ios-glass-menu-item.is-highlighted:not(:disabled) {
+  background: rgba(29, 29, 31, 0.055);
+}
+
+.ios-glass-menu-item.is-selected {
+  background: rgba(255, 45, 117, 0.11);
+  border-color: rgba(255, 45, 117, 0.18);
+  color: var(--ios-accent-deep);
+  font-weight: 700;
+}
+
+.ios-glass-menu-item.is-selected:hover,
+.ios-glass-menu-item.is-selected.is-highlighted {
+  background: rgba(255, 45, 117, 0.15);
+}
+
+.ios-glass-menu-item:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.ios-glass-menu-item-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.58rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.ios-glass-menu-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: rgba(118, 118, 128, 0.09);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ios-glass-menu-item.is-selected .ios-glass-menu-item-icon {
+  background: rgba(255, 45, 117, 0.14);
+  color: var(--ios-accent);
+}
+
+.ios-glass-menu-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ios-glass-menu-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.ios-glass-menu-item-desc {
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.ios-glass-menu-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--ios-accent-gradient);
+  color: #FFFFFF;
+  opacity: 0;
+  transform: scale(0.65);
+  box-shadow: 0 4px 10px rgba(255, 45, 117, 0.32);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-glass-menu-check.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ios-glass-menu-empty {
+  padding: 1.15rem 0.75rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* GlassCombobox Input Wrapper */
+.ios-glass-combobox-input {
+  padding-right: 2.4rem !important;
+}
+
+.ios-glass-combobox-btn {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ios-glass-combobox-btn:hover {
+  background: rgba(118, 118, 128, 0.12);
+  color: var(--ios-accent);
+}
+
+/* Unified Liquid Glass Popover Surfaces (Navbar User Menu, Live Search, Mobile Sheet, Concierge) */
+.navbar-user-dropdown,
+.live-search-dropdown,
+.mobile-nav-drawer,
+.beauty-concierge-drawer {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(36px) saturate(220%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(220%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(29, 29, 31, 0.06),
+    0 24px 56px -10px rgba(18, 18, 30, 0.2),
+    0 6px 20px rgba(255, 45, 117, 0.08) !important;
+  color: var(--text-primary) !important;
+}
+
+.navbar-user-dropdown {
+  border-radius: 24px !important;
+  padding: 0.6rem !important;
+}
+
+.ios-popover-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.58rem 0.72rem;
+  border-radius: 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.18s ease, transform 0.15s ease, color 0.18s ease;
+}
+
+.ios-popover-row:hover {
+  background: rgba(255, 45, 117, 0.09);
+  color: var(--ios-accent-deep);
+}
+
+.ios-popover-row:active {
+  transform: scale(0.985);
+}
+
+.ios-popover-row.is-danger {
+  color: #E11D48;
+}
+
+.ios-popover-row.is-danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #DC2626;
+}
+
+.ios-popover-row-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.ios-popover-icon-pill {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ios-popover-divider {
+  height: 1px;
+  background: var(--ios-glass-stroke);
+  margin: 0.35rem 0.5rem;
+}
+
+.live-search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.52rem 0.65rem;
+  border-radius: 15px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.live-search-row:hover {
+  background: rgba(255, 45, 117, 0.08);
+  border-color: rgba(255, 45, 117, 0.14);
+}
+
+.live-search-cta {
+  width: 100%;
+  padding: 0.58rem 0.9rem;
+  margin-top: 0.3rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 45, 117, 0.2);
+  background: rgba(255, 45, 117, 0.09);
+  color: var(--ios-accent-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.live-search-cta:hover {
+  background: rgba(255, 45, 117, 0.16);
+}
+
+.concierge-item:hover {
+  background: rgba(255, 45, 117, 0.09) !important;
+}
+
+/* Filter Skin Chips — Theme-Aware Liquid Glass */
+.ios-skin-chip {
+  padding: 0.42rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid rgba(29, 29, 31, 0.09);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-skin-chip:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(255, 45, 117, 0.35);
+  color: var(--ios-accent-deep);
+}
+
+.ios-skin-chip.is-active {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--ios-accent-gradient);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 5px 14px rgba(255, 45, 117, 0.28);
+}
+
+/* ==========================================================================
+   DARK MODE — iOS 27 OBSIDIAN LIQUID GLASS DROPDOWNS & POPOVERS
+   ========================================================================== */
+[data-theme="dark"] .ios-glass-select-trigger {
+  background: rgba(36, 36, 50, 0.82);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #F5F5F7;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 16px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="dark"] .ios-glass-select-trigger:hover:not(:disabled) {
+  background: rgba(46, 46, 64, 0.92);
+  border-color: rgba(255, 110, 160, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 20px rgba(255, 59, 127, 0.22);
+}
+
+[data-theme="dark"] .ios-glass-select-trigger.is-open,
+[data-theme="dark"] .ios-glass-select-trigger:focus-visible {
+  background: rgba(48, 48, 66, 0.95);
+  border-color: #FF5E96;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 4px rgba(255, 59, 127, 0.24),
+    0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="dark"] .ios-glass-select-dot {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .ios-glass-menu,
+[data-theme="dark"] .navbar-user-dropdown,
+[data-theme="dark"] .live-search-dropdown,
+[data-theme="dark"] .mobile-nav-drawer,
+[data-theme="dark"] .beauty-concierge-drawer {
+  background: rgba(22, 22, 34, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(255, 59, 127, 0.12) !important;
+  color: #F5F5F7 !important;
+}
+
+[data-theme="dark"] .ios-glass-menu-header {
+  color: #A8A8B3;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .ios-glass-menu-item {
+  color: #E8E8F0;
+}
+
+[data-theme="dark"] .ios-glass-menu-item:hover:not(:disabled),
+[data-theme="dark"] .ios-glass-menu-item.is-highlighted:not(:disabled) {
+  background: rgba(255, 255, 255, 0.085);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .ios-glass-menu-item.is-selected {
+  background: rgba(255, 59, 127, 0.22);
+  border-color: rgba(255, 110, 160, 0.34);
+  color: #FF85B0;
+}
+
+[data-theme="dark"] .ios-glass-menu-item.is-selected:hover,
+[data-theme="dark"] .ios-glass-menu-item.is-selected.is-highlighted {
+  background: rgba(255, 59, 127, 0.28);
+}
+
+[data-theme="dark"] .ios-glass-menu-item-icon {
+  background: rgba(255, 255, 255, 0.08);
+  color: #B4B4C2;
+}
+
+[data-theme="dark"] .ios-glass-menu-item.is-selected .ios-glass-menu-item-icon {
+  background: rgba(255, 59, 127, 0.24);
+  color: #FF85B0;
+}
+
+[data-theme="dark"] .ios-glass-menu-item-desc {
+  color: #9898A6;
+}
+
+[data-theme="dark"] .ios-popover-row {
+  color: #E8E8F0;
+}
+
+[data-theme="dark"] .ios-popover-row:hover {
+  background: rgba(255, 59, 127, 0.18);
+  color: #FF85B0;
+}
+
+[data-theme="dark"] .ios-popover-row.is-danger {
+  color: #FB7185;
+}
+
+[data-theme="dark"] .ios-popover-row.is-danger:hover {
+  background: rgba(244, 63, 94, 0.18);
+  color: #FDA4AF;
+}
+
+[data-theme="dark"] .ios-popover-divider {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .live-search-row:hover {
+  background: rgba(255, 59, 127, 0.16);
+  border-color: rgba(255, 110, 160, 0.24);
+}
+
+[data-theme="dark"] .live-search-cta {
+  background: rgba(255, 59, 127, 0.18);
+  border-color: rgba(255, 110, 160, 0.3);
+  color: #FF85B0;
+}
+
+[data-theme="dark"] .live-search-cta:hover {
+  background: rgba(255, 59, 127, 0.26);
+}
+
+[data-theme="dark"] .concierge-item:hover {
+  background: rgba(255, 59, 127, 0.16) !important;
+}
+
+[data-theme="dark"] .ios-skin-chip {
+  background: rgba(36, 36, 50, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #D4D4DC;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .ios-skin-chip:hover {
+  background: rgba(255, 59, 127, 0.18);
+  border-color: rgba(255, 110, 160, 0.45);
+  color: #FF85B0;
+}
+
+[data-theme="dark"] .ios-skin-chip.is-active {
+  background: var(--ios-accent-gradient);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+
+
 
 
 
