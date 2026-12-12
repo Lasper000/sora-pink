@@ -130,21 +130,21 @@ export const Navbar: React.FC<NavbarProps> = ({
         boxSizing: 'border-box',
       }}
     >
-      {/* Top micro announcement bar */}
+      {/* Top micro announcement bar — iOS 27 Translucent Glass Strip */}
       <div
         className="top-announcement-bar"
         style={{
           background: isHalloweenMode
-            ? 'linear-gradient(90deg, #2A171B 0%, #1F151C 50%, #151A22 100%)'
+            ? 'linear-gradient(90deg, rgba(42, 23, 27, 0.9) 0%, rgba(31, 21, 28, 0.9) 50%, rgba(21, 26, 34, 0.9) 100%)'
             : isDark
-            ? '#191617'
-            : '#FFF0F4',
+            ? 'rgba(255, 255, 255, 0.04)'
+            : 'rgba(255, 45, 117, 0.065)',
           padding: '0.38rem 1rem',
           fontSize: '0.74rem',
-          letterSpacing: '0.06em',
+          letterSpacing: '0.02em',
           textAlign: 'center',
-          color: isHalloweenMode ? '#F5D0D6' : isDark ? '#C8BFB8' : '#706064',
-          borderBottom: '1px solid rgba(222, 83, 119, 0.12)',
+          color: isHalloweenMode ? '#F5D0D6' : 'var(--text-secondary)',
+          borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.07)' : '1px solid rgba(29, 29, 31, 0.05)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -344,16 +344,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </a>
 
-          {/* Quick Nav Links (Center) */}
+          {/* Quick Nav Links (Center) — iOS 27 Floating Capsule Bar */}
           <nav
             style={{
               display: 'none',
               alignItems: 'center',
-              gap: '1.75rem',
-              fontSize: '0.86rem',
-              fontWeight: 500,
-              letterSpacing: '0.04em',
+              gap: '1.35rem',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+              letterSpacing: '-0.01em',
               whiteSpace: 'nowrap',
+              background: 'var(--ios-glass-recessed)',
+              padding: '0.34rem 0.45rem 0.34rem 1.1rem',
+              borderRadius: '9999px',
+              border: '1px solid var(--ios-glass-border)',
+              boxShadow: 'var(--ios-glass-rim)',
             }}
             className="desktop-nav"
           >
@@ -368,16 +373,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               href="#flash-sale"
               style={{
-                color: '#8C2E41',
+                color: 'var(--ios-accent)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '5px',
-                fontWeight: 600,
+                fontWeight: 700,
                 textDecoration: 'none',
                 whiteSpace: 'nowrap',
               }}
             >
-              <Flame size={14} color="#8C2E41" /> <span>Flash Drop</span>
+              <Flame size={14} color="var(--ios-accent)" /> <span>Flash Drop</span>
             </a>
             <a
               href="#all-products"
@@ -396,7 +401,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   border: 'none',
                   padding: 0,
                   cursor: 'pointer',
-                  color: '#C73D62',
+                  color: 'var(--ios-accent-deep)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
@@ -406,7 +411,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   whiteSpace: 'nowrap',
                 }}
               >
-                <Crown size={14} color="#C73D62" /> <span>Sora Club</span>
+                <Crown size={14} color="var(--ios-accent)" /> <span>Sora Club</span>
               </button>
             )}
             <button
@@ -414,20 +419,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="btn btn-outline btn-sm nav-quiz-btn"
               style={{
                 borderRadius: '9999px',
-                borderColor: 'rgba(28, 25, 23, 0.15)',
-                background: 'transparent',
-                color: 'var(--text-primary)',
-                padding: '0.4rem 1rem',
+                padding: '0.34rem 0.9rem',
                 fontSize: '0.78rem',
                 fontWeight: 600,
-                letterSpacing: '0.04em',
                 whiteSpace: 'nowrap',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '5px',
               }}
             >
-              <Sparkles size={13} color="#C5A880" /> วิเคราะห์สภาพผิว
+              <Sparkles size={13} color="var(--ios-accent)" /> วิเคราะห์สภาพผิว
             </button>
           </nav>
 
@@ -469,16 +470,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                   width: '100%',
                   paddingLeft: '2.4rem',
                   paddingRight: searchQuery ? '2rem' : '1rem',
-                  paddingTop: '0.5rem',
-                  paddingBottom: '0.5rem',
+                  paddingTop: '0.48rem',
+                  paddingBottom: '0.48rem',
                   borderRadius: '9999px',
-                  background: isDark ? 'rgba(30, 26, 28, 0.8)' : '#FFFFFF',
-                  border: isSearchFocused ? '1.5px solid #DF5E7E' : '1px solid rgba(222, 83, 119, 0.22)',
-                  boxShadow: isSearchFocused ? '0 0 0 3px rgba(223, 94, 126, 0.16)' : 'none',
+                  background: isSearchFocused ? 'var(--ios-glass-bg-elevated)' : 'var(--ios-glass-recessed)',
+                  border: isSearchFocused ? '1.5px solid var(--ios-accent)' : '1px solid var(--ios-glass-stroke)',
+                  boxShadow: isSearchFocused ? '0 0 0 4px rgba(255, 45, 117, 0.16)' : 'inset 0 1px 2px rgba(18, 18, 30, 0.04)',
                   fontSize: '0.84rem',
                   boxSizing: 'border-box',
                   outline: 'none',
-                  transition: 'all 0.25s ease',
+                  transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
                   color: 'var(--text-primary)',
                 }}
               />
@@ -1469,7 +1470,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           .nav-quiz-btn { display: none !important; }
           .auth-btn-text { display: none !important; }
           .desktop-search { width: 165px !important; }
-          .desktop-nav { gap: 1rem !important; }
+          .desktop-nav { gap: 0.95rem !important; padding: 0.34rem 1rem !important; }
         }
         @media (max-width: 640px) {
           .navbar-container { padding: 0.45rem 0.65rem !important; }

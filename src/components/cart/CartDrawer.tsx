@@ -50,16 +50,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, onCheck
           className="cart-drawer-header"
           style={{
             padding: '1.25rem 1.5rem',
-            borderBottom: '1px solid rgba(222, 83, 119, 0.14)',
+            borderBottom: '1px solid var(--ios-glass-stroke)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: '#FFF5F8',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <ShoppingBag size={19} color="#C73D62" />
-            <h3 className="font-serif" style={{ fontSize: '1.35rem', fontWeight: 700, color: '#2C2224', margin: 0 }}>
+            <ShoppingBag size={19} color="var(--ios-accent)" />
+            <h3 className="font-serif" style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
               Shopping Bag
             </h3>
             <span
@@ -67,11 +66,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, onCheck
                 fontSize: '0.72rem',
                 padding: '2px 9px',
                 borderRadius: '9999px',
-                background: 'linear-gradient(135deg, #DF5E7E 0%, #C73D62 100%)',
+                background: 'var(--ios-accent-gradient)',
                 color: '#FFFFFF',
-                fontWeight: 600,
-                letterSpacing: '0.04em',
-                boxShadow: '0 2px 6px rgba(216, 74, 110, 0.25)',
+                fontWeight: 700,
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 10px rgba(255, 45, 117, 0.28)',
               }}
             >
               {itemCount}
@@ -82,10 +80,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, onCheck
           </button>
         </div>
 
-        {/* Tiered Free Gifts Progress Bar - Refined Atelier Style */}
-        <div className="cart-drawer-milestones" style={{ padding: '0.85rem 1.5rem', background: '#FFFFFF', borderBottom: '1px solid rgba(222, 83, 119, 0.1)' }}>
+        {/* Tiered Free Gifts Progress Bar — iOS 27 Liquid Glass */}
+        <div className="cart-drawer-milestones" style={{ padding: '0.85rem 1.5rem', borderBottom: '1px solid var(--ios-glass-stroke)' }}>
           {/* Status Message */}
-          <div style={{ fontSize: '0.8rem', marginBottom: '0.5rem', fontWeight: 500, color: '#706064' }}>
+          <div style={{ fontSize: '0.8rem', marginBottom: '0.5rem', fontWeight: 500, color: 'var(--text-secondary)' }}>
             {subtotal < 500 ? (
               <span>
                 ช้อปเพิ่มอีก <strong style={{ color: '#C73D62' }}>฿{(500 - subtotal).toLocaleString()}</strong> เพื่อรับสิทธิ์ <strong>จัดส่งด่วนฟรี</strong>
@@ -498,35 +496,35 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, onCheck
 
             {/* Price Breakdown */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#78716C' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
                 <span>ยอดรวมสินค้า</span>
-                <span style={{ color: '#1C1917', fontWeight: 500 }}>฿{subtotal.toLocaleString()}</span>
+                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>฿{subtotal.toLocaleString()}</span>
               </div>
               {discountAmount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#8C2E41', fontWeight: 600 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ios-accent)', fontWeight: 600 }}>
                   <span>ส่วนลดพิเศษ</span>
                   <span>-฿{discountAmount.toLocaleString()}</span>
                 </div>
               )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#78716C' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
                 <span>บริการจัดส่งด่วน</span>
-                <span>{shippingFee === 0 ? <strong style={{ color: '#1C1917' }}>ฟรี (Complimentary)</strong> : `฿${shippingFee}`}</span>
+                <span>{shippingFee === 0 ? <strong style={{ color: 'var(--ios-green)' }}>ฟรี (Complimentary)</strong> : `฿${shippingFee}`}</span>
               </div>
               <div
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'baseline',
-                  fontSize: '1.15rem',
+                  fontSize: '1.12rem',
                   fontWeight: 700,
-                  color: '#1C1917',
-                  borderTop: '1px solid rgba(28, 25, 23, 0.08)',
+                  color: 'var(--text-primary)',
+                  borderTop: '1px solid var(--ios-glass-stroke)',
                   paddingTop: '0.65rem',
                   marginTop: '0.35rem',
                 }}
               >
                 <span>ยอดชำระสุทธิ</span>
-                <span style={{ color: '#C73D62', fontSize: '1.35rem' }}>฿{grandTotal.toLocaleString()}</span>
+                <span style={{ color: 'var(--ios-accent)', fontSize: '1.35rem' }}>฿{grandTotal.toLocaleString()}</span>
               </div>
             </div>
 

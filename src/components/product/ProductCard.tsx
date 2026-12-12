@@ -58,17 +58,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       onClick={onClick}
       className="glass-card product-card-container"
       style={{
-        borderRadius: '22px',
+        borderRadius: '26px',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         cursor: 'pointer',
-        background: '#FFFFFF',
-        border: '1px solid rgba(222, 83, 119, 0.12)',
         position: 'relative',
-        transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
-        boxShadow: '0 4px 16px -2px rgba(223, 94, 126, 0.08)',
+        transition: 'all 0.34s cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
       <div>

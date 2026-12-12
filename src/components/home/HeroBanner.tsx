@@ -272,12 +272,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     <h1
                       className="hero-slide-title font-serif"
                       style={{
-                        fontSize: 'clamp(2.4rem, 4.4vw, 3.8rem)',
-                        fontWeight: 600,
-                        lineHeight: 1.1,
-                        letterSpacing: '0.01em',
+                        fontSize: 'clamp(2.35rem, 4.3vw, 3.7rem)',
+                        fontWeight: 700,
+                        lineHeight: 1.08,
+                        letterSpacing: '-0.03em',
                         marginBottom: '0.6rem',
-                        color: '#2C2224',
+                        color: 'var(--text-primary)',
                       }}
                     >
                       {slide.title}
@@ -286,11 +286,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     <h2
                       className="hero-slide-subtitle font-italic-serif"
                       style={{
-                        fontSize: '1.35rem',
-                        fontWeight: 500,
-                        color: '#C73D62',
+                        fontSize: '1.3rem',
+                        fontWeight: 600,
+                        color: 'var(--ios-accent-deep)',
                         marginBottom: '1.1rem',
-                        letterSpacing: '0.02em',
+                        letterSpacing: '-0.015em',
                       }}
                     >
                       {slide.subtitle}
@@ -300,9 +300,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       className="hero-slide-desc"
                       style={{
                         fontSize: '0.92rem',
-                        color: '#706064',
-                        lineHeight: 1.75,
-                        marginBottom: '1.75rem',
+                        color: 'var(--text-secondary)',
+                        lineHeight: 1.7,
+                        marginBottom: '1.65rem',
                         maxWidth: '520px',
                       }}
                     >

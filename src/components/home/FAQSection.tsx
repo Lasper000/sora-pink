@@ -66,25 +66,25 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenSkinQuiz }) => {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              color: '#F43F5E',
-              fontSize: '0.85rem',
+              color: 'var(--ios-accent-deep)',
+              fontSize: '0.74rem',
               fontWeight: 700,
               textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              marginBottom: '0.35rem',
+              letterSpacing: '0.12em',
+              marginBottom: '0.4rem',
             }}
           >
-            <HelpCircle size={16} /> FREQUENTLY ASKED QUESTIONS
+            <HelpCircle size={15} color="var(--ios-accent)" /> FREQUENTLY ASKED QUESTIONS
           </div>
-          <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-            คำถามที่พบบ่อยเกี่ยวกับ <span style={{ color: '#E11D48' }}>Sora Pink</span>
+          <h2 className="font-serif" style={{ fontSize: '2.05rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+            คำถามที่พบบ่อยเกี่ยวกับ <span style={{ color: 'var(--ios-accent)' }}>Sora Pink</span>
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', margin: '0 auto' }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', margin: '0 auto' }}>
             รวมทุกข้อสงสัยเรื่องความปลอดภัย การใช้งาน การจัดส่ง และการรับประกันสินค้า
           </p>
         </div>
 
-        {/* FAQ Accordion List */}
+        {/* FAQ Accordion List — iOS 27 Liquid Glass Cards */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           {faqs.map((faq) => {
             const isOpen = openId === faq.id;
@@ -94,11 +94,9 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenSkinQuiz }) => {
                 key={faq.id}
                 className="faq-accordion-item glass-card"
                 style={{
-                  borderRadius: '18px',
-                  border: isOpen ? '1.5px solid #FF8DA8' : '1px solid rgba(255, 209, 220, 0.6)',
+                  borderRadius: '24px',
                   overflow: 'hidden',
-                  transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-                  boxShadow: isOpen ? '0 10px 25px rgba(255, 141, 168, 0.15)' : '0 2px 8px rgba(0, 0, 0, 0.02)',
+                  transition: 'all 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               >
                 {/* Question Row */}
@@ -106,7 +104,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenSkinQuiz }) => {
                   onClick={() => toggleFAQ(faq.id)}
                   style={{
                     width: '100%',
-                    padding: '1.25rem 1.4rem',
+                    padding: '1.2rem 1.35rem',
                     background: 'transparent',
                     border: 'none',
                     textAlign: 'left',
@@ -120,9 +118,9 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenSkinQuiz }) => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                     <span
                       style={{
-                        fontSize: '1rem',
+                        fontSize: '0.98rem',
                         fontWeight: 700,
-                        color: isOpen ? '#E11D48' : 'var(--text-primary)',
+                        color: isOpen ? 'var(--ios-accent)' : 'var(--text-primary)',
                         lineHeight: 1.4,
                       }}
                     >
@@ -133,11 +131,11 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenSkinQuiz }) => {
                         style={{
                           fontSize: '0.72rem',
                           fontWeight: 700,
-                          padding: '0.15rem 0.55rem',
+                          padding: '0.18rem 0.65rem',
                           borderRadius: '9999px',
-                          background: '#FFF1F2',
-                          color: '#E11D48',
-                          border: '1px solid #FFE4E6',
+                          background: 'var(--ios-accent-soft)',
+                          color: 'var(--ios-accent-deep)',
+                          border: '1px solid var(--ios-glass-border)',
                         }}
                       >
                         {faq.badge}
@@ -147,16 +145,16 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenSkinQuiz }) => {
 
                   <div
                     style={{
-                      width: '32px',
-                      height: '32px',
+                      width: '34px',
+                      height: '34px',
                       borderRadius: '50%',
-                      background: isOpen ? '#E11D48' : 'rgba(255, 209, 220, 0.4)',
-                      color: isOpen ? '#FFFFFF' : '#4B5563',
+                      background: isOpen ? 'var(--ios-accent-gradient)' : 'var(--ios-glass-recessed)',
+                      color: isOpen ? '#FFFFFF' : 'var(--text-secondary)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.3s ease, background 0.2s ease',
+                      transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease',
                       flexShrink: 0,
                     }}
                   >
@@ -168,12 +166,11 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenSkinQuiz }) => {
                 {isOpen && (
                   <div
                     style={{
-                      padding: '0 1.4rem 1.35rem 1.4rem',
+                      padding: '0.95rem 1.35rem 1.3rem 1.35rem',
                       fontSize: '0.9rem',
                       lineHeight: 1.65,
                       color: 'var(--text-secondary)',
-                      borderTop: '1px dashed rgba(255, 209, 220, 0.5)',
-                      paddingTop: '1rem',
+                      borderTop: '1px solid var(--ios-glass-stroke)',
                     }}
                   >
                     {faq.answer}
@@ -189,11 +186,9 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenSkinQuiz }) => {
           className="faq-contact-card glass-panel"
           style={{
             marginTop: '2.5rem',
-            padding: '1.5rem',
-            borderRadius: '20px',
+            padding: '1.65rem',
+            borderRadius: '26px',
             textAlign: 'center',
-            background: 'linear-gradient(135deg, rgba(255, 240, 245, 0.9) 0%, rgba(240, 249, 255, 0.9) 100%)',
-            border: '1.5px solid rgba(255, 209, 220, 0.8)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',

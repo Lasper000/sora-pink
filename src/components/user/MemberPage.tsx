@@ -478,17 +478,18 @@ export const MemberPage: React.FC<MemberPageProps> = ({
       </div>
 
       <div className="container" style={{ paddingTop: '2rem' }}>
-        {/* Digital VIP Member Hero Card */}
+        {/* Digital VIP Member Hero Card — Apple Wallet × iOS 27 Liquid Glass Pass */}
         <div
           className="member-hero-card"
           style={{
             background: profile
               ? currentTier.badgeBg
-              : 'linear-gradient(135deg, #DF5E7E 0%, #C73D62 55%, #8C2E41 100%)',
-            borderRadius: '28px',
-            padding: '2rem',
+              : 'linear-gradient(135deg, #FF4D8D 0%, #D91B5C 52%, #7E1B47 100%)',
+            borderRadius: '32px',
+            padding: '2.15rem',
             color: '#FFFFFF',
-            boxShadow: '0 20px 45px rgba(199, 61, 98, 0.25)',
+            border: '1px solid rgba(255, 255, 255, 0.35)',
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 24px 54px rgba(217, 27, 92, 0.28)',
             position: 'relative',
             overflow: 'hidden',
             marginBottom: '1.75rem',

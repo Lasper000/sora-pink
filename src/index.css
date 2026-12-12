@@ -1,145 +1,179 @@
 /* ==========================================================================
-   SORA PINK - ATELIER DESIGN SYSTEM & HAUTE BEAUTE AESTHETIC
-   Bespoke Luxury Cosmetics & Clean Skincare Architecture
-   Inspired by Editorial Haute Parfumerie & Modern Minimalist Skincare
+   SORA PINK — iOS 27 LIQUID GLASS DESIGN SYSTEM
+   Unified Refractive Glassmorphism, Specular Rim Highlights, Concentric
+   Squircles, Floating Capsule Chrome & Spring Motion (Light + Dark Mode)
    ========================================================================== */
 
 :root {
-  /* Luminous Glazed Porcelain & Petal Silk Palette */
-  --canvas: #FFFDFE;            /* Luminous Pearlescent Silk Canvas */
-  --canvas-subtle: #FDF5F7;     /* Soft Petal Milk */
-  --canvas-card: #FFFFFF;       /* Crisp Pure White Surface */
-  --surface: #FFFFFF;
-  --surface-glass: rgba(255, 255, 255, 0.94);
-  --surface-glass-card: rgba(255, 255, 255, 0.96);
+  /* iOS 27 Luminous Pearl Canvas & Refractive Liquid Glass Materials */
+  --canvas: #F3F3F8;
+  --canvas-subtle: #EAEAF2;
+  --canvas-card: rgba(255, 255, 255, 0.72);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-glass: rgba(255, 255, 255, 0.68);
+  --surface-glass-card: rgba(255, 255, 255, 0.74);
 
-  /* Soft Velvety Cocoa Typography (Gentle on the eyes, never harsh black) */
-  --text-primary: #2C2224;      /* Soft Deep Cocoa Rose */
-  --text-secondary: #706064;    /* Silky Warm Taupe */
-  --text-muted: #9E8D92;        /* Petal Dust Gray */
-  --text-light: #C4B5BA;
+  --ios-glass-bg: rgba(255, 255, 255, 0.66);
+  --ios-glass-bg-elevated: rgba(255, 255, 255, 0.82);
+  --ios-glass-bg-subtle: rgba(255, 255, 255, 0.48);
+  --ios-glass-recessed: rgba(118, 118, 128, 0.09);
+  --ios-glass-border: rgba(255, 255, 255, 0.82);
+  --ios-glass-stroke: rgba(29, 29, 31, 0.08);
+  --ios-glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 0 rgba(255, 45, 117, 0.06);
+  --ios-blur: blur(28px) saturate(190%);
+  --ios-blur-heavy: blur(38px) saturate(210%);
 
-  /* Sophisticated French & Korean Beauty Rose */
-  --rose-primary: #DF5E7E;      /* Luminous Dewy Rose */
-  --rose-damask: #C73D62;       /* Velvety French Rose */
-  --rose-petal: #E47792;        /* Soft Petal Accent */
-  --rose-blush: #FCE8EE;        /* Cashmere Rose Blush */
-  --rose-mist: #FFF5F8;         /* Sheer Dewdrop Mist */
-  --rose-50: #FFF5F8;
-  --rose-100: #FEECEF;
+  /* Apple System Vibrancy Typography */
+  --text-primary: #1D1D1F;
+  --text-secondary: #515158;
+  --text-muted: #86868B;
+  --text-light: #AEAEB2;
 
-  /* Clean Aqua & Calming Botanical */
-  --aqua-noir: #123C47;
-  --aqua-deep: #1F738A;
-  --aqua-soft: #85CADB;
-  --aqua-mist: #F2FAFC;
-  --blue-50: #F4FAFC;
-  --blue-100: #E6F3F7;
-  --blue-200: #CCE8F0;
-  --blue-500: #1B7892;
-  --blue-600: #125A6E;
+  /* Unified SORA PINK × iOS 27 Luminous Rose Accent */
+  --ios-accent: #FF2D75;
+  --ios-accent-deep: #D91B5C;
+  --ios-accent-soft: rgba(255, 45, 117, 0.11);
+  --ios-accent-gradient: linear-gradient(135deg, #FF4D8D 0%, #E01E63 100%);
+  --ios-blue: #007AFF;
+  --ios-green: #34C759;
 
-  /* Warm Champagne & Fine Gold Foil */
-  --gold-accent: #D4A373;
-  --gold-champagne: #E8D3BD;
-  --gold-light: #FAF5EE;
+  --rose-primary: #FF2D75;
+  --rose-damask: #D91B5C;
+  --rose-petal: #FF5C93;
+  --rose-blush: rgba(255, 45, 117, 0.12);
+  --rose-mist: rgba(255, 240, 246, 0.72);
+  --rose-50: #FFF2F7;
+  --rose-100: #FFE3EE;
+
+  /* iOS Sky & Botanical Accents */
+  --aqua-noir: #0A4D68;
+  --aqua-deep: #007AFF;
+  --aqua-soft: #64D2FF;
+  --aqua-mist: rgba(0, 122, 255, 0.08);
+  --blue-50: #F0F7FF;
+  --blue-100: #E0F0FF;
+  --blue-200: #B8DCFF;
+  --blue-500: #007AFF;
+  --blue-600: #005FCC;
+
+  /* Soft Titanium Champagne Accent */
+  --gold-accent: #C79A6B;
+  --gold-champagne: #E4D2BE;
+  --gold-light: rgba(199, 154, 107, 0.12);
 
   /* Backward Compatibility Variables */
-  --pink-50: #FFF5F8;
-  --pink-100: #FEECEF;
-  --pink-200: #FAD1DC;
-  --pink-300: #F5B0C2;
-  --pink-400: #E47792;
-  --pink-500: #DF5E7E;
-  --pink-600: #C73D62;
+  --pink-50: #FFF2F7;
+  --pink-100: #FFE3EE;
+  --pink-200: #FFC2D9;
+  --pink-300: #FF94BC;
+  --pink-400: #FF5C93;
+  --pink-500: #FF2D75;
+  --pink-600: #D91B5C;
 
-  --cream-50: #FFFDFE;
-  --cream-100: #FDF5F7;
-  --text-pink: #C73D62;
-  --text-blue: #1F738A;
+  --cream-50: #F5F5FA;
+  --cream-100: #ECECF4;
+  --text-pink: #D91B5C;
+  --text-blue: #007AFF;
 
-  /* Delicate Architectural Hairline Borders */
-  --border-light: rgba(232, 182, 195, 0.45);
-  --border-hairline: rgba(222, 83, 119, 0.12);
-  --border-gold: rgba(212, 163, 115, 0.35);
-  --border-glass: rgba(255, 255, 255, 0.9);
+  /* Hairline Refractive Borders */
+  --border-light: rgba(255, 255, 255, 0.78);
+  --border-hairline: rgba(29, 29, 31, 0.08);
+  --border-gold: rgba(199, 154, 107, 0.3);
+  --border-glass: rgba(255, 255, 255, 0.85);
 
-  /* Natural Dewy Ambient Shadows */
-  --shadow-sm: 0 2px 10px rgba(216, 74, 110, 0.04), 0 1px 3px rgba(44, 34, 36, 0.03);
-  --shadow-md: 0 8px 24px -4px rgba(216, 74, 110, 0.08), 0 2px 8px rgba(44, 34, 36, 0.03);
-  --shadow-lg: 0 16px 38px -6px rgba(216, 74, 110, 0.12), 0 4px 12px rgba(44, 34, 36, 0.04);
-  --shadow-pink-glow: 0 6px 24px rgba(223, 94, 126, 0.22);
-  --shadow-blue-glow: 0 6px 24px rgba(31, 115, 138, 0.18);
+  /* iOS 27 Layered Spatial Shadows */
+  --shadow-sm: 0 4px 18px rgba(18, 18, 30, 0.055), 0 1px 2px rgba(18, 18, 30, 0.04);
+  --shadow-md: 0 12px 34px -4px rgba(18, 18, 30, 0.095), 0 2px 8px rgba(18, 18, 30, 0.04);
+  --shadow-lg: 0 24px 60px -10px rgba(18, 18, 30, 0.16), 0 4px 16px rgba(18, 18, 30, 0.05);
+  --shadow-pink-glow: 0 8px 26px rgba(255, 45, 117, 0.28);
+  --shadow-blue-glow: 0 8px 26px rgba(0, 122, 255, 0.22);
 
-  /* Soft Pillowy & Curvy Radii (Modern High-End Beauty Aesthetic) */
-  --radius-xs: 8px;
-  --radius-sm: 14px;
-  --radius-md: 22px;
-  --radius-lg: 28px;
+  /* Concentric Squircle Radii */
+  --radius-xs: 10px;
+  --radius-sm: 16px;
+  --radius-md: 24px;
+  --radius-lg: 30px;
   --radius-xl: 36px;
   --radius-full: 9999px;
 
-  /* Typography Systems (Modern Beauty Humanist Sans - Chic, Clean, Non-Serif) */
-  --font-heading: 'Prompt', 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Prompt', 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Prompt', 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+  /* Apple SF Pro + Modern Thai Clean Typography */
+  --font-heading: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', 'Prompt', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Plus Jakarta Sans', 'Prompt', system-ui, sans-serif;
+  --font-serif: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', 'Prompt', system-ui, sans-serif;
   --font-family: var(--font-sans);
 
-  --transition-fast: 0.16s ease;
-  --transition-normal: 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  /* iOS 27 Spring Motion Curves */
+  --transition-fast: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-normal: 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Dark Theme Variables (Midnight Boudoir / Velvet Noir Edition) */
+/* iOS 27 Dark Mode (Obsidian Liquid Glass) */
 [data-theme="dark"], .dark-theme {
-  --canvas: #121011;
-  --canvas-subtle: #191617;
-  --canvas-card: #1D1A1C;
-  --surface: #1D1A1C;
-  --surface-glass: rgba(26, 23, 25, 0.92);
-  --surface-glass-card: rgba(29, 26, 28, 0.88);
+  --canvas: #07070B;
+  --canvas-subtle: #111118;
+  --canvas-card: rgba(28, 28, 38, 0.62);
+  --surface: rgba(28, 28, 38, 0.62);
+  --surface-glass: rgba(24, 24, 34, 0.66);
+  --surface-glass-card: rgba(30, 30, 42, 0.66);
 
-  --text-primary: #FAF7F4;
-  --text-secondary: #C8BFB8;
-  --text-muted: #8E847C;
-  --text-light: #5A524C;
+  --ios-glass-bg: rgba(28, 28, 38, 0.6);
+  --ios-glass-bg-elevated: rgba(34, 34, 46, 0.78);
+  --ios-glass-bg-subtle: rgba(24, 24, 34, 0.46);
+  --ios-glass-recessed: rgba(255, 255, 255, 0.075);
+  --ios-glass-border: rgba(255, 255, 255, 0.14);
+  --ios-glass-stroke: rgba(255, 255, 255, 0.1);
+  --ios-glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(255, 255, 255, 0.04);
 
-  --rose-noir: #FAF7F4;
-  --rose-damask: #D86B80;
-  --rose-petal: #E58D9E;
-  --rose-blush: #752A37;
-  --rose-mist: #2A171B;
+  --text-primary: #F5F5F7;
+  --text-secondary: #A8A8B3;
+  --text-muted: #7C7C86;
+  --text-light: #54545C;
 
-  --pink-50: #221216;
-  --pink-100: #33151D;
-  --pink-200: #D86B80;
-  --pink-300: #E58D9E;
-  --pink-400: #F0A6B5;
-  --pink-500: #D86B80;
-  --pink-600: #F4BAC5;
+  --ios-accent: #FF3B7F;
+  --ios-accent-deep: #FF5E96;
+  --ios-accent-soft: rgba(255, 59, 127, 0.18);
+  --ios-accent-gradient: linear-gradient(135deg, #FF4D8D 0%, #E01E63 100%);
+  --ios-blue: #0A84FF;
+  --ios-green: #30D158;
 
-  --blue-50: #0E1B21;
-  --blue-100: #142831;
-  --blue-200: #62B8CC;
-  --blue-500: #62B8CC;
-  --blue-600: #8AD2E3;
+  --rose-noir: #F5F5F7;
+  --rose-primary: #FF3B7F;
+  --rose-damask: #FF5E96;
+  --rose-petal: #FF7AA8;
+  --rose-blush: rgba(255, 59, 127, 0.18);
+  --rose-mist: rgba(255, 59, 127, 0.12);
+
+  --pink-50: rgba(255, 59, 127, 0.1);
+  --pink-100: rgba(255, 59, 127, 0.18);
+  --pink-200: rgba(255, 110, 160, 0.35);
+  --pink-300: #FF7AA8;
+  --pink-400: #FF5E96;
+  --pink-500: #FF3B7F;
+  --pink-600: #FF7AA8;
+
+  --blue-50: rgba(10, 132, 255, 0.12);
+  --blue-100: rgba(10, 132, 255, 0.2);
+  --blue-200: #64D2FF;
+  --blue-500: #0A84FF;
+  --blue-600: #64D2FF;
 
   --gold-accent: #E5CDAC;
   --gold-champagne: #C5A880;
-  --gold-light: #2A231C;
+  --gold-light: rgba(229, 205, 172, 0.12);
 
-  --cream-50: #121011;
-  --cream-100: #191617;
-  --text-pink: #E58D9E;
-  --text-blue: #62B8CC;
+  --cream-50: #07070B;
+  --cream-100: #111118;
+  --text-pink: #FF6B9D;
+  --text-blue: #64D2FF;
 
-  --border-light: rgba(255, 255, 255, 0.08);
-  --border-hairline: rgba(255, 255, 255, 0.06);
-  --border-glass: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.12);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.15);
 
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.75);
+  --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.58);
+  --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.72);
 }
 
 /* Base Reset & Smooth Rendering */
@@ -155,7 +189,8 @@ html {
   -webkit-tap-highlight-color: transparent;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden !important;
+  overflow-x: hidden;
+  overflow-x: clip !important;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -165,70 +200,73 @@ body {
   font-family: var(--font-family);
   color: var(--text-primary);
   background-color: var(--canvas);
-  background-image: 
-    radial-gradient(at 10% 12%, rgba(255, 222, 230, 0.45) 0px, transparent 55%),
-    radial-gradient(at 90% 8%, rgba(254, 244, 234, 0.45) 0px, transparent 50%),
-    radial-gradient(at 50% 90%, rgba(255, 238, 243, 0.4) 0px, transparent 65%);
+  background-image:
+    radial-gradient(ellipse 68% 55% at 8% 8%, rgba(255, 184, 214, 0.56) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 50% at 92% 10%, rgba(190, 224, 255, 0.54) 0%, transparent 60%),
+    radial-gradient(ellipse 65% 58% at 52% 96%, rgba(232, 206, 255, 0.46) 0%, transparent 64%),
+    radial-gradient(ellipse 50% 44% at 82% 58%, rgba(255, 218, 232, 0.36) 0%, transparent 58%);
   background-attachment: fixed;
   min-height: 100vh;
-  line-height: 1.65;
-  letter-spacing: -0.01em;
+  line-height: 1.62;
+  letter-spacing: -0.012em;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden !important;
+  overflow-x: hidden;
+  overflow-x: clip !important;
   position: relative;
 }
 
 #root {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden !important;
+  overflow-x: hidden;
+  overflow-x: clip !important;
 }
 
-/* Modern Clean Beauty Typography Helpers (No Stiff Serif) */
+/* Apple SF Pro Display Heading Helpers */
 .font-serif {
   font-family: var(--font-heading) !important;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.026em;
   font-weight: 700;
 }
 
 .font-italic-serif {
   font-family: var(--font-heading) !important;
   font-style: normal;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.018em;
   font-weight: 600;
 }
 
 .eyebrow-text {
   font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--rose-damask);
+  color: var(--ios-accent-deep);
 }
 
-/* Custom Scrollbar - Refined & Slim */
+/* Custom Scrollbar — Minimal Translucent iOS Track */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--canvas-subtle);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--gold-champagne);
+  background: rgba(134, 134, 139, 0.35);
   border-radius: var(--radius-full);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--rose-petal);
+  background: var(--ios-accent);
 }
 
 /* Typography styles */
 h1, h2, h3, h4, h5, h6 {
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1.22;
   color: var(--text-primary);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.024em;
 }
 
 p {
@@ -253,17 +291,17 @@ button, input, select, textarea {
   padding: 0 1.5rem;
 }
 
-/* Refined Glassmorphism Utilities */
+/* iOS 27 Refractive Liquid Glass Panel */
 .glass-panel {
-  background: var(--surface-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-hairline);
-  box-shadow: var(--shadow-sm);
+  background: var(--ios-glass-bg);
+  backdrop-filter: var(--ios-blur);
+  -webkit-backdrop-filter: var(--ios-blur);
+  border: 1px solid var(--ios-glass-border);
+  box-shadow: var(--ios-glass-rim), var(--shadow-sm);
   transition: all var(--transition-normal);
 }
 
-/* Sticky Pinned Navbar Header */
+/* Sticky Pinned Liquid Glass Navbar Header */
 .sora-navbar-header {
   position: -webkit-sticky !important;
   position: sticky !important;
@@ -274,162 +312,176 @@ button, input, select, textarea {
   max-width: 100% !important;
   box-sizing: border-box !important;
   z-index: 1000 !important;
-  background: rgba(250, 248, 245, 0.94) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border-bottom: 1px solid rgba(28, 25, 23, 0.06) !important;
+  background: rgba(255, 255, 255, 0.64) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 -1px 0 rgba(29, 29, 31, 0.06), 0 4px 20px rgba(18, 18, 30, 0.04) !important;
   transition: all var(--transition-normal) !important;
 }
 
 .sora-navbar-header.is-scrolled {
-  box-shadow: 0 8px 24px -4px rgba(28, 25, 23, 0.06) !important;
-  background: rgba(255, 255, 255, 0.96) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 -1px 0 rgba(29, 29, 31, 0.08), 0 12px 32px rgba(18, 18, 30, 0.08) !important;
 }
 
 [data-theme="dark"] .sora-navbar-header {
-  background: rgba(18, 16, 17, 0.94) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(18, 18, 26, 0.66) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 6px 24px rgba(0, 0, 0, 0.4) !important;
 }
 
 [data-theme="dark"] .sora-navbar-header.is-scrolled {
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
-  background: rgba(23, 20, 22, 0.98) !important;
+  background: rgba(20, 20, 30, 0.82) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1), 0 14px 36px rgba(0, 0, 0, 0.6) !important;
 }
 
-/* Architectural Luxury Card */
+/* iOS 27 Liquid Glass Card */
 .glass-card {
-  background: var(--surface);
-  border: 1px solid rgba(222, 83, 119, 0.12);
+  background: var(--ios-glass-bg);
+  backdrop-filter: var(--ios-blur);
+  -webkit-backdrop-filter: var(--ios-blur);
+  border: 1px solid var(--ios-glass-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-fast);
+  box-shadow: var(--ios-glass-rim), var(--shadow-sm);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-fast), background var(--transition-fast);
   will-change: transform, box-shadow;
 }
 
 .glass-card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: rgba(223, 94, 126, 0.32);
+  box-shadow: var(--ios-glass-rim), var(--shadow-md);
+  border-color: rgba(255, 45, 117, 0.28);
 }
 
-/* Muted Luxury Background Accents */
+/* Translucent Atmospheric Accents */
 .bg-gradient-sora {
-  background: linear-gradient(135deg, #FAF4F5 0%, #FAF8F5 50%, #F3F7F8 100%);
+  background: linear-gradient(135deg, rgba(255, 240, 246, 0.72) 0%, rgba(255, 255, 255, 0.68) 50%, rgba(236, 245, 255, 0.72) 100%);
 }
 
 .bg-gradient-pink {
-  background: linear-gradient(135deg, #FDF4F6 0%, #F9EBEF 100%);
+  background: linear-gradient(135deg, rgba(255, 240, 246, 0.8) 0%, rgba(255, 224, 236, 0.72) 100%);
 }
 
 .bg-gradient-blue {
-  background: linear-gradient(135deg, #F3F8FA 0%, #E8F3F6 100%);
+  background: linear-gradient(135deg, rgba(236, 246, 255, 0.8) 0%, rgba(218, 238, 255, 0.72) 100%);
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #1C1917 0%, #8C2E41 65%, #C5A880 100%);
+  background: linear-gradient(135deg, #1D1D1F 0%, #FF2D75 68%, #007AFF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Haute Parfumerie & Luxury E-Commerce Buttons */
+/* iOS 27 Tactile Capsule Buttons (Specular Inner Sheen + Spring Press) */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.7rem 1.6rem;
+  padding: 0.68rem 1.5rem;
   font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   border-radius: var(--radius-full);
   border: 1px solid transparent;
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: all var(--transition-normal);
+  transition: transform var(--transition-fast), box-shadow var(--transition-normal), background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
   white-space: nowrap;
   user-select: none;
 }
 
 .btn:active {
-  transform: scale(0.97);
+  transform: scale(0.96) !important;
 }
 
-/* Primary Button: Luminous Velvet Petal Pink (Korean & French Haute Beauty) */
+/* Primary Button: Luminous Liquid Rose Glass Pill */
 .btn-primary {
-  background: linear-gradient(135deg, #DF5E7E 0%, #C73D62 100%);
+  background: var(--ios-accent-gradient);
   color: #FFFFFF;
-  border: 1px solid #C73D62;
-  box-shadow: 0 4px 14px rgba(223, 94, 126, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 20px rgba(255, 45, 117, 0.3);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #C73D62 0%, #B02B4E 100%);
-  border-color: #B02B4E;
+  background: linear-gradient(135deg, #FF3B7F 0%, #C81554 100%);
   color: #FFFFFF;
-  box-shadow: 0 6px 20px rgba(199, 61, 98, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 10px 26px rgba(255, 45, 117, 0.38);
   transform: translateY(-1.5px);
 }
 
 [data-theme="dark"] .btn-primary {
-  background: #FAF8F5;
-  color: #1C1917;
-  border-color: #FAF8F5;
+  background: var(--ios-accent-gradient);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(255, 45, 117, 0.36);
 }
 
 [data-theme="dark"] .btn-primary:hover {
-  background: #E58D9E;
-  color: #121011;
-  border-color: #E58D9E;
+  background: linear-gradient(135deg, #FF5E96 0%, #E01E63 100%);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 12px 30px rgba(255, 45, 117, 0.48);
 }
 
-/* Secondary Button: Soft Silk Rose Milk */
+/* Secondary Button: Tinted Liquid Glass Pill */
 .btn-secondary {
-  background: #FFF2F5;
-  color: #C73D62;
-  border: 1px solid #FAD1DC;
+  background: rgba(255, 45, 117, 0.11);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  color: var(--ios-accent-deep);
+  border: 1px solid rgba(255, 45, 117, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .btn-secondary:hover {
-  background: #FFE8EE;
-  color: #B02B4E;
-  border-color: #F8B4C6;
+  background: rgba(255, 45, 117, 0.18);
+  color: var(--ios-accent-deep);
+  border-color: rgba(255, 45, 117, 0.35);
   transform: translateY(-1.5px);
 }
 
 [data-theme="dark"] .btn-secondary {
-  background: #252023;
-  color: #FAF8F5;
-  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 59, 127, 0.18);
+  color: #FF85B0;
+  border-color: rgba(255, 110, 160, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 [data-theme="dark"] .btn-secondary:hover {
-  background: #332B30;
-  color: #E58D9E;
+  background: rgba(255, 59, 127, 0.28);
+  color: #FFFFFF;
 }
 
-/* Outline Button: Crisp Soft Petal Border */
+/* Outline Button: Frosted Refractive Glass Pill */
 .btn-outline {
-  background: #FFFFFF;
-  border: 1px solid #E8B6C3;
-  color: #C73D62;
+  background: var(--ios-glass-bg-elevated);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(29, 29, 31, 0.12);
+  color: var(--text-primary);
+  box-shadow: var(--ios-glass-rim), 0 2px 8px rgba(18, 18, 30, 0.04);
 }
 
 .btn-outline:hover {
-  background: #FFF2F5;
-  color: #B02B4E;
-  border-color: #DF5E7E;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ios-accent-deep);
+  border-color: rgba(255, 45, 117, 0.35);
   transform: translateY(-1.5px);
 }
 
 [data-theme="dark"] .btn-outline {
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #FAF8F5;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F5F5F7 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 
 [data-theme="dark"] .btn-outline:hover {
-  background: #FAF8F5;
-  color: #1C1917;
+  background: rgba(255, 59, 127, 0.22) !important;
+  border-color: rgba(255, 110, 160, 0.45) !important;
+  color: #FFFFFF !important;
 }
 
 /* Ghost Button */
@@ -440,61 +492,82 @@ button, input, select, textarea {
 }
 
 .btn-ghost:hover {
-  background: #FFF2F5;
-  color: #C73D62;
+  background: rgba(118, 118, 128, 0.1);
+  color: var(--text-primary);
 }
 
 [data-theme="dark"] .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #FAF8F5;
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
 }
 
 .btn-sm {
-  padding: 0.45rem 1.15rem;
+  padding: 0.44rem 1.05rem;
   font-size: 0.82rem;
   border-radius: var(--radius-full);
 }
 
 .btn-lg {
-  padding: 0.9rem 2.2rem;
-  font-size: 1rem;
-  letter-spacing: 0.03em;
+  padding: 0.88rem 2.1rem;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
   border-radius: var(--radius-full);
 }
 
 .btn-icon {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(222, 83, 119, 0.16);
-  background: #FFFFFF;
+  border: 1px solid var(--ios-glass-border);
+  background: var(--ios-glass-bg-elevated);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
   color: var(--text-primary);
+  box-shadow: var(--ios-glass-rim), 0 2px 10px rgba(18, 18, 30, 0.06);
   transition: all var(--transition-fast);
 }
 
 .btn-icon:hover {
-  background: #FFF5F8;
-  border-color: #DF5E7E;
-  color: #C73D62;
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(255, 45, 117, 0.35);
+  color: var(--ios-accent);
+  transform: scale(1.05);
 }
 
-/* Haute Editorial Badges */
+.btn-icon:active {
+  transform: scale(0.94);
+}
+
+[data-theme="dark"] .btn-icon {
+  background: rgba(44, 44, 58, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F5F5F7 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .btn-icon:hover {
+  background: rgba(255, 59, 127, 0.24) !important;
+  border-color: rgba(255, 110, 160, 0.45) !important;
+  color: #FFFFFF !important;
+}
+
+/* iOS 27 Glass Badges */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.28rem 0.8rem;
+  padding: 0.28rem 0.78rem;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   border-radius: var(--radius-full);
   line-height: 1.2;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .badge-pink {
@@ -527,14 +600,17 @@ button, input, select, textarea {
   border: 1px solid rgba(153, 27, 27, 0.2);
 }
 
-/* Minimalist Editorial Filter Tabs */
+/* iOS 27 Glass Filter Chips */
 .filter-pill {
-  padding: 0.5rem 1.25rem;
+  padding: 0.48rem 1.18rem;
   border-radius: var(--radius-full);
-  font-size: 0.84rem;
-  font-weight: 500;
-  background: #FFFFFF;
-  border: 1px solid rgba(222, 83, 119, 0.18);
+  font-size: 0.83rem;
+  font-weight: 600;
+  background: var(--ios-glass-bg-elevated);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid var(--ios-glass-stroke);
+  box-shadow: var(--ios-glass-rim);
   color: var(--text-secondary);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -545,106 +621,116 @@ button, input, select, textarea {
 }
 
 .filter-pill:hover {
-  border-color: #DF5E7E;
-  color: #C73D62;
-  background: #FFF5F8;
+  border-color: rgba(255, 45, 117, 0.32);
+  color: var(--ios-accent-deep);
+  background: rgba(255, 255, 255, 0.94);
   transform: translateY(-1px);
 }
 
 .filter-pill:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .filter-pill.active {
-  background: linear-gradient(135deg, #DF5E7E 0%, #C73D62 100%);
-  border-color: #C73D62;
+  background: var(--ios-accent-gradient);
+  border-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(223, 94, 126, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 18px rgba(255, 45, 117, 0.28);
 }
 
 [data-theme="dark"] .filter-pill.active {
-  background: #FAF8F5;
-  border-color: #FAF8F5;
-  color: #1C1917;
+  background: var(--ios-accent-gradient);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
 }
 
-/* Haute Parfumerie Inputs and Forms */
+/* iOS 27 Recessed Translucent Inputs & Forms */
 .form-input, .form-select {
   width: 100%;
-  padding: 0.75rem 1.25rem;
+  padding: 0.72rem 1.15rem;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(222, 83, 119, 0.2);
-  background: #FFFFFF;
+  border: 1px solid var(--ios-glass-stroke);
+  background: var(--ios-glass-recessed);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   color: var(--text-primary);
   font-size: 0.92rem;
   outline: none;
+  box-shadow: inset 0 1px 2px rgba(18, 18, 30, 0.04);
   transition: all var(--transition-fast);
 }
 
 .form-textarea {
   width: 100%;
-  padding: 0.85rem 1.25rem;
+  padding: 0.85rem 1.15rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(222, 83, 119, 0.2);
-  background: #FFFFFF;
+  border: 1px solid var(--ios-glass-stroke);
+  background: var(--ios-glass-recessed);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   color: var(--text-primary);
   font-size: 0.92rem;
   outline: none;
+  box-shadow: inset 0 1px 2px rgba(18, 18, 30, 0.04);
   transition: all var(--transition-fast);
 }
 
 .form-input:focus, .form-select:focus, .form-textarea:focus {
-  border-color: #DF5E7E;
-  box-shadow: 0 0 0 3px rgba(223, 94, 126, 0.16);
+  background: var(--ios-glass-bg-elevated);
+  border-color: var(--ios-accent);
+  box-shadow: 0 0 0 4px rgba(255, 45, 117, 0.16);
 }
 
 [data-theme="dark"] .form-input, [data-theme="dark"] .form-select, [data-theme="dark"] .form-textarea {
-  background: #1D1A1C;
+  background: rgba(255, 255, 255, 0.075);
   border-color: rgba(255, 255, 255, 0.12);
-  color: #FAF8F5;
+  color: #F5F5F7;
 }
 
 [data-theme="dark"] .form-input:focus, [data-theme="dark"] .form-select:focus, [data-theme="dark"] .form-textarea:focus {
-  border-color: #E58D9E;
-  box-shadow: 0 0 0 3px rgba(229, 141, 158, 0.2);
+  background: rgba(44, 44, 58, 0.85);
+  border-color: #FF5E96;
+  box-shadow: 0 0 0 4px rgba(255, 59, 127, 0.24);
 }
 
 .form-label {
   display: block;
   font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.005em;
   color: var(--text-secondary);
   margin-bottom: 0.35rem;
 }
 
-/* Modals & Drawers */
+/* iOS 27 Frosted Sheets, Modals & Detached Drawers */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(18, 15, 16, 0.6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(14, 14, 24, 0.42);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.22s ease-out;
 }
 
 .modal-content {
-  background: #FFFFFF;
+  background: var(--ios-glass-bg-elevated);
+  backdrop-filter: var(--ios-blur-heavy);
+  -webkit-backdrop-filter: var(--ios-blur-heavy);
   border-radius: var(--radius-lg);
   max-width: 600px;
   width: 100%;
   max-height: 90dvh;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 25px 60px -12px rgba(223, 94, 126, 0.18);
-  border: 1px solid rgba(222, 83, 119, 0.16);
-  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--ios-glass-rim), var(--shadow-lg);
+  border: 1px solid var(--ios-glass-border);
+  animation: modalPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
 }
 
@@ -681,32 +767,34 @@ body.modal-open-lock {
   overflow: hidden;
 }
 
-/* Drawer styles */
+/* iOS 27 Detached Liquid Glass Drawer */
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(44, 34, 36, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(14, 14, 24, 0.38);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   z-index: 1000;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.22s ease-out;
 }
 
 .drawer-panel {
   position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: calc(100% - 24px);
   max-width: 440px;
-  background: #ffffff;
-  box-shadow: -10px 0 35px rgba(223, 94, 126, 0.15);
-  border-top-left-radius: 28px;
-  border-bottom-left-radius: 28px;
+  background: var(--ios-glass-bg-elevated);
+  backdrop-filter: var(--ios-blur-heavy);
+  -webkit-backdrop-filter: var(--ios-blur-heavy);
+  box-shadow: var(--ios-glass-rim), var(--shadow-lg);
+  border: 1px solid var(--ios-glass-border);
+  border-radius: 30px;
   z-index: 1001;
   display: flex;
   flex-direction: column;
-  animation: slideLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   overflow: hidden;
 }
 
@@ -948,10 +1036,15 @@ body.modal-open-lock {
     padding: 0 1rem;
   }
   .drawer-panel {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
     max-width: 100%;
+    border-radius: 28px 0 0 28px;
   }
   body {
-    padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
   /* Prevent iOS Safari auto-zoom on < 16px form fields */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -959,7 +1052,7 @@ body.modal-open-lock {
   select {
     font-size: 16px !important;
   }
-  /* Move Toasts to top on mobile so they never overlap bottom nav or FABs */
+  /* Move Toasts to top on mobile so they never overlap floating dock or FABs */
   .toast-container {
     top: 76px;
     bottom: auto;
@@ -972,44 +1065,56 @@ body.modal-open-lock {
     width: 100%;
     max-width: 100%;
   }
-  /* Mobile Sticky Bottom Navigation */
+  /* Iconic iOS 27 Floating Liquid Glass Tab Bar Dock */
   .mobile-bottom-nav {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    max-width: 440px;
+    margin: 0 auto;
     z-index: 950;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid rgba(222, 83, 119, 0.18);
-    box-shadow: 0 -6px 24px rgba(44, 34, 36, 0.08);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) 4px;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(36px) saturate(210%);
+    -webkit-backdrop-filter: blur(36px) saturate(210%);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    border-radius: 9999px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 rgba(29, 29, 31, 0.05),
+      0 14px 36px rgba(18, 18, 30, 0.16),
+      0 2px 8px rgba(18, 18, 30, 0.06);
+    padding: 6px;
   }
   .mobile-bottom-nav-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-height: 46px;
+    gap: 2px;
+    min-height: 48px;
     border: none;
     background: transparent;
-    color: #7D6E73;
-    font-size: 0.68rem;
+    color: #5C5C66;
+    font-size: 0.66rem;
     font-weight: 600;
+    letter-spacing: -0.01em;
     cursor: pointer;
-    padding: 2px 4px;
-    border-radius: 12px;
-    transition: all 0.2s ease;
+    padding: 4px 2px;
+    border-radius: 9999px;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .mobile-bottom-nav-btn.is-active,
+  .mobile-bottom-nav-btn.is-active {
+    color: var(--ios-accent);
+    background: rgba(255, 45, 117, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
   .mobile-bottom-nav-btn:active {
-    color: #C73D62;
-    background: rgba(255, 232, 239, 0.55);
+    transform: scale(0.92);
   }
   .mobile-bottom-nav-badge {
     position: absolute;
@@ -1019,14 +1124,15 @@ body.modal-open-lock {
     height: 18px;
     padding: 0 5px;
     border-radius: 9999px;
-    background: #C73D62;
+    background: var(--ios-accent-gradient);
     color: #FFFFFF;
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(199, 61, 98, 0.35);
+    box-shadow: 0 2px 8px rgba(255, 45, 117, 0.42);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
   }
   .mobile-sticky-atc-bar {
     position: sticky;
@@ -1038,16 +1144,17 @@ body.modal-open-lock {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) 1rem;
-    background: rgba(255, 255, 255, 0.97);
-    backdrop-filter: blur(12px);
-    border-top: 1px solid #FAD1DC;
-    box-shadow: 0 -4px 18px rgba(44, 34, 36, 0.08);
+    padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px)) 1rem;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+    border-top: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 -8px 24px rgba(18, 18, 30, 0.08);
   }
   .compare-floating-bar {
-    bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
-    padding: 0.45rem 0.75rem !important;
-    max-width: 95vw !important;
+    bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 0.5rem 0.85rem !important;
+    max-width: 94vw !important;
   }
 }
 
@@ -1771,17 +1878,17 @@ body.songkran-theme .glass-card:hover {
   .ambient-ghosts-container {
     display: none !important;
   }
-  /* Floating Widgets Clear MobileBottomNav Across All <= 768px Viewports */
+  /* Floating Widgets Clear iOS 27 Floating Tab Dock Across All <= 768px Viewports */
   .beauty-concierge-floating-wrapper {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
     right: 14px !important;
   }
   .beauty-concierge-fab {
-    width: 46px !important;
-    height: 46px !important;
+    width: 48px !important;
+    height: 48px !important;
   }
   .beauty-concierge-drawer {
-    bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important;
     right: 14px !important;
     left: 14px !important;
     width: auto !important;
@@ -1789,7 +1896,7 @@ body.songkran-theme .glass-card:hover {
     margin: 0 auto !important;
   }
   .trick-or-treat-floating-widget {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
     left: 14px !important;
     right: auto !important;
     display: flex !important;
@@ -1811,17 +1918,17 @@ body.songkran-theme .glass-card:hover {
    SMALL MOBILE PHONES (max-width: 640px)
    -------------------------------------------------------------------------- */
 @media (max-width: 640px) {
-  /* Floating Buttons Stack Safely Above MobileBottomNav on Mobile */
+  /* Floating Buttons Stack Safely Above iOS 27 Floating Tab Dock on Mobile */
   .beauty-concierge-floating-wrapper {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
     right: 14px !important;
   }
   .beauty-concierge-fab {
-    width: 46px !important;
-    height: 46px !important;
+    width: 48px !important;
+    height: 48px !important;
   }
   .beauty-concierge-drawer {
-    bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important;
     right: 14px !important;
     left: 14px !important;
     width: auto !important;
@@ -1842,7 +1949,7 @@ body.songkran-theme .glass-card:hover {
     padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px)) 1rem !important;
   }
   .trick-or-treat-floating-widget {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
     left: 14px !important;
     right: auto !important;
     display: flex !important;
@@ -2229,310 +2336,466 @@ body.songkran-theme .glass-card:hover {
 }
 
 /* ==========================================================================
-   THEME TOGGLE BUTTON & DARK MODE ENHANCEMENTS
+   iOS 27 LIQUID GLASS — UNIFIED GLOBAL COMPONENT COHESION (LIGHT + DARK)
    ========================================================================== */
 
+/* Unified Light Mode Liquid Glass Surfaces across ALL sections & modals */
+.product-card-container,
+.product-filter-card,
+.flash-sale-main-card,
+.flash-sale-card,
+.routine-bundle-card,
+.bundle-item-box,
+.trust-badge-card,
+.review-card,
+.review-wall-card,
+.faq-accordion-item,
+.load-more-card,
+.member-stat-card,
+.member-tier-card,
+.profile-order-card,
+.profile-wishlist-card,
+.coupon-ticket-card,
+.cart-item-card,
+.compare-item-card,
+.skin-quiz-option,
+.live-sales-notification-card {
+  background: var(--ios-glass-bg) !important;
+  backdrop-filter: var(--ios-blur) !important;
+  -webkit-backdrop-filter: var(--ios-blur) !important;
+  border: 1px solid var(--ios-glass-border) !important;
+  box-shadow: var(--ios-glass-rim), var(--shadow-sm) !important;
+}
+
+.product-card-container:hover,
+.flash-sale-card:hover,
+.trust-badge-card:hover,
+.member-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ios-glass-rim), var(--shadow-md) !important;
+  border-color: rgba(255, 45, 117, 0.28) !important;
+}
+
+/* Unified Liquid Glass Modals, Drawers, Popovers & Floating Controls */
+.beauty-concierge-drawer,
+.live-search-dropdown,
+.compare-floating-bar,
+.compare-modal-card,
+.mobile-nav-drawer,
+.checkout-section-card,
+.checkout-summary-card,
+.tracking-section-card,
+.quick-view-modal-card,
+.policy-modal-card,
+.auth-modal-content {
+  background: var(--ios-glass-bg-elevated) !important;
+  backdrop-filter: var(--ios-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--ios-blur-heavy) !important;
+  border: 1px solid var(--ios-glass-border) !important;
+  box-shadow: var(--ios-glass-rim), var(--shadow-lg) !important;
+}
+
+.cart-drawer-header,
+.cart-drawer-milestones,
+.cart-drawer-body,
+.cart-drawer-footer {
+  background: transparent !important;
+  border-color: var(--ios-glass-stroke) !important;
+}
+
+.cart-drawer-header {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+
+.cart-drawer-footer {
+  background: rgba(255, 255, 255, 0.48) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* iOS 27 Segmented Control Track (Showcase Tabs, Auth Tabs) */
+.showcase-tabs-pill,
+.auth-tab-strip {
+  background: var(--ios-glass-recessed) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  border: 1px solid var(--ios-glass-border) !important;
+  box-shadow: inset 0 1px 2px rgba(18, 18, 30, 0.06) !important;
+}
+
+/* iOS 27 Glass Footer Sheet */
+footer {
+  background: var(--ios-glass-bg) !important;
+  backdrop-filter: var(--ios-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--ios-blur-heavy) !important;
+  border-top: 1px solid var(--ios-glass-border) !important;
+  border-radius: 36px 36px 0 0;
+  box-shadow: var(--ios-glass-rim), 0 -10px 40px rgba(18, 18, 30, 0.05) !important;
+}
+
+/* Member Sticky Liquid Glass Topbar */
+.member-topbar {
+  background: rgba(255, 255, 255, 0.66) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 -1px 0 rgba(29, 29, 31, 0.06), 0 6px 24px rgba(18, 18, 30, 0.05) !important;
+}
+
+/* Hero Liquid Glass Elements */
+.hero-carousel-wrapper {
+  border-radius: 34px !important;
+  border: 1px solid var(--ios-glass-border) !important;
+  box-shadow: var(--ios-glass-rim), var(--shadow-lg) !important;
+}
+
+.hero-promo-pill,
+.hero-dots-container,
+.hero-nav-btn {
+  background: rgba(255, 255, 255, 0.76) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 24px rgba(18, 18, 30, 0.1) !important;
+}
+
+.hero-image-card {
+  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 24px 50px rgba(18, 18, 30, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+.hero-image-badge,
+.hero-mobile-photo-tag {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 28px rgba(18, 18, 30, 0.14) !important;
+}
+
+/* iOS 27 Glass Toast */
+.toast {
+  background: var(--ios-glass-bg-elevated) !important;
+  backdrop-filter: blur(30px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+  border: 1px solid var(--ios-glass-border) !important;
+  border-radius: 9999px !important;
+  box-shadow: var(--ios-glass-rim), var(--shadow-md) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Theme Toggle Pill — iOS 27 Glass Orb */
 .theme-toggle-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-full);
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  background: rgba(255, 255, 255, 0.9);
-  border: 1.5px solid rgba(255, 209, 220, 0.9);
-  color: #64748b;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--ios-glass-bg-elevated);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--ios-glass-border);
+  color: #515158;
+  box-shadow: var(--ios-glass-rim), 0 2px 10px rgba(18, 18, 30, 0.06);
 }
 
 .theme-toggle-btn:hover {
-  transform: rotate(20deg) scale(1.12);
-  border-color: #ff8da8;
-  color: #e11d48;
-  box-shadow: 0 4px 14px rgba(255, 141, 168, 0.3);
+  transform: rotate(18deg) scale(1.08);
+  border-color: rgba(255, 45, 117, 0.4);
+  color: var(--ios-accent);
+  box-shadow: 0 6px 18px rgba(255, 45, 117, 0.22);
 }
 
-/* Dark Mode Master Cascade */
+/* ==========================================================================
+   iOS 27 DARK MODE MASTER CASCADE (MIDNIGHT OBSIDIAN LIQUID GLASS)
+   ========================================================================== */
 [data-theme="dark"] body,
 body.dark-theme {
-  background-color: #0e1118 !important;
-  background-image: 
-    radial-gradient(at 10% 20%, rgba(244, 63, 94, 0.12) 0px, transparent 50%),
-    radial-gradient(at 90% 10%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
-    radial-gradient(at 50% 90%, rgba(168, 85, 247, 0.1) 0px, transparent 50%) !important;
-  color: #f8fafc !important;
+  background-color: #07070B !important;
+  background-image:
+    radial-gradient(ellipse 65% 52% at 10% 12%, rgba(255, 45, 117, 0.19) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 10%, rgba(10, 132, 255, 0.2) 0%, transparent 58%),
+    radial-gradient(ellipse 65% 55% at 50% 94%, rgba(175, 82, 222, 0.16) 0%, transparent 62%) !important;
+  color: #F5F5F7 !important;
 }
 
 [data-theme="dark"] .theme-toggle-btn {
-  background: rgba(30, 36, 52, 0.9) !important;
-  border-color: rgba(253, 224, 71, 0.4) !important;
-  color: #fde047 !important;
-  box-shadow: 0 0 16px rgba(253, 224, 71, 0.25) !important;
+  background: rgba(40, 40, 54, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #FFD60A !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 18px rgba(255, 214, 10, 0.22) !important;
 }
 
 [data-theme="dark"] .theme-toggle-btn:hover {
-  transform: rotate(-25deg) scale(1.15) !important;
-  box-shadow: 0 0 24px rgba(253, 224, 71, 0.5) !important;
-  border-color: #fde047 !important;
+  transform: rotate(-22deg) scale(1.1) !important;
+  border-color: rgba(255, 214, 10, 0.65) !important;
 }
 
-[data-theme="dark"] .glass-panel {
-  background: rgba(20, 25, 38, 0.92) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important;
-}
-
+[data-theme="dark"] .glass-panel,
 [data-theme="dark"] .glass-card {
-  background: rgba(24, 29, 43, 0.9) !important;
-  border-color: rgba(255, 180, 210, 0.16) !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+  background: var(--ios-glass-bg) !important;
+  border-color: var(--ios-glass-border) !important;
+  box-shadow: var(--ios-glass-rim), var(--shadow-md) !important;
 }
 
 [data-theme="dark"] .glass-card:hover {
-  border-color: rgba(255, 141, 168, 0.5) !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(255, 141, 168, 0.2) !important;
+  border-color: rgba(255, 94, 150, 0.45) !important;
+  box-shadow: var(--ios-glass-rim), 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 45, 117, 0.18) !important;
 }
 
-[data-theme="dark"] .modal-content {
-  background: #161b27 !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(255, 180, 210, 0.2) !important;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8) !important;
-}
-
+[data-theme="dark"] .modal-content,
 [data-theme="dark"] .drawer-panel {
-  background: #141824 !important;
-  color: #f8fafc !important;
-  border-left: 1px solid rgba(255, 180, 210, 0.18) !important;
-  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.7) !important;
+  background: var(--ios-glass-bg-elevated) !important;
+  color: #F5F5F7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: var(--ios-glass-rim), 0 28px 70px rgba(0, 0, 0, 0.78) !important;
+}
+
+[data-theme="dark"] .cart-drawer-header {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+[data-theme="dark"] .cart-drawer-footer {
+  background: rgba(18, 18, 26, 0.65) !important;
 }
 
 [data-theme="dark"] .form-input,
 [data-theme="dark"] .form-select,
 [data-theme="dark"] .form-textarea {
-  background: #1c2232 !important;
-  color: #f8fafc !important;
-  border-color: #2e374d !important;
+  background: rgba(255, 255, 255, 0.075) !important;
+  color: #F5F5F7 !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
 }
 
 [data-theme="dark"] .form-input:focus,
 [data-theme="dark"] .form-select:focus,
 [data-theme="dark"] .form-textarea:focus {
-  border-color: var(--pink-400) !important;
-  box-shadow: 0 0 0 4px rgba(255, 141, 168, 0.25) !important;
+  background: rgba(42, 42, 56, 0.85) !important;
+  border-color: #FF5E96 !important;
+  box-shadow: 0 0 0 4px rgba(255, 59, 127, 0.25) !important;
 }
 
 [data-theme="dark"] .filter-pill {
-  background: rgba(28, 34, 48, 0.85) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #cbd5e1 !important;
+  background: rgba(36, 36, 48, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #D4D4DC !important;
 }
 
 [data-theme="dark"] .filter-pill:hover {
-  background: rgba(255, 141, 168, 0.15) !important;
-  border-color: var(--pink-400) !important;
-  color: #ff9bbb !important;
+  background: rgba(255, 59, 127, 0.18) !important;
+  border-color: rgba(255, 110, 160, 0.45) !important;
+  color: #FF85B0 !important;
 }
 
 [data-theme="dark"] .filter-pill.active {
-  background: linear-gradient(135deg, rgba(244, 63, 94, 0.3) 0%, rgba(225, 29, 72, 0.45) 100%) !important;
-  border-color: #f43f5e !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 16px rgba(244, 63, 94, 0.4) !important;
+  background: var(--ios-accent-gradient) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(255, 45, 117, 0.36) !important;
 }
 
 [data-theme="dark"] .product-card-body h3,
-[data-theme="dark"] .product-card-title {
-  color: #f8fafc !important;
-}
-
-[data-theme="dark"] h1, 
-[data-theme="dark"] h2, 
-[data-theme="dark"] h3, 
-[data-theme="dark"] h4, 
-[data-theme="dark"] h5, 
+[data-theme="dark"] .product-card-title,
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
 [data-theme="dark"] h6 {
-  color: #f8fafc !important;
+  color: #F5F5F7 !important;
 }
 
 [data-theme="dark"] p {
-  color: #cbd5e1 !important;
+  color: #A8A8B3 !important;
+}
+
+[data-theme="dark"] .hero-slide-item {
+  background: linear-gradient(135deg, rgba(34, 20, 44, 0.88) 0%, rgba(16, 24, 46, 0.88) 55%, rgba(28, 18, 40, 0.9) 100%) !important;
 }
 
 [data-theme="dark"] .hero-slide-title {
-  color: #ffffff !important;
+  color: #FFFFFF !important;
 }
 
 [data-theme="dark"] .hero-slide-subtitle {
-  color: #e2e8f0 !important;
+  color: #FF7AA8 !important;
 }
 
 [data-theme="dark"] .hero-slide-desc {
-  color: #94a3b8 !important;
+  color: #B4B4C2 !important;
 }
 
 [data-theme="dark"] .hero-promo-pill {
-  background: rgba(22, 27, 39, 0.95) !important;
-  border-color: rgba(255, 141, 168, 0.4) !important;
-  color: #f8fafc !important;
+  background: rgba(28, 28, 38, 0.76) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F5F5F7 !important;
 }
 
 [data-theme="dark"] .hero-promo-pill span {
-  color: #e2e8f0 !important;
+  color: #D4D4DC !important;
 }
 
 [data-theme="dark"] .hero-promo-pill strong {
-  color: #ff9bbb !important;
+  color: #FF7AA8 !important;
 }
 
 [data-theme="dark"] .hero-image-card {
-  border-color: #22293b !important;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.72) !important;
 }
 
+[data-theme="dark"] .hero-image-badge,
 [data-theme="dark"] .hero-mobile-photo-tag {
-  background: rgba(22, 27, 39, 0.94) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  background: rgba(24, 24, 34, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F5F5F7 !important;
 }
 
+[data-theme="dark"] .hero-image-badge div,
 [data-theme="dark"] .hero-mobile-photo-tag span {
-  color: #f8fafc !important;
+  color: #F5F5F7 !important;
 }
 
 [data-theme="dark"] .hero-nav-btn {
-  background: rgba(24, 29, 43, 0.92) !important;
-  border-color: rgba(255, 180, 210, 0.4) !important;
-  color: #ff8da8 !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  background: rgba(30, 30, 42, 0.76) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #FF7AA8 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.5) !important;
 }
 
 [data-theme="dark"] .hero-dots-container {
-  background: rgba(20, 25, 38, 0.9) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(24, 24, 34, 0.74) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
 [data-theme="dark"] .product-detail-left-col {
-  background: linear-gradient(135deg, #1c1524 0%, #131d2e 100%) !important;
+  background: linear-gradient(135deg, rgba(34, 24, 42, 0.85) 0%, rgba(18, 28, 46, 0.85) 100%) !important;
 }
 
 [data-theme="dark"] .product-detail-main-img-box {
-  background: #181d2a !important;
+  background: rgba(22, 22, 32, 0.8) !important;
 }
 
 [data-theme="dark"] .product-detail-right-col {
-  background: #161b27 !important;
-}
-
-[data-theme="dark"] .btn-outline {
-  background: rgba(30, 36, 52, 0.6) !important;
-  border-color: var(--pink-400) !important;
-  color: #ff9bbb !important;
-}
-
-[data-theme="dark"] .btn-outline:hover {
-  background: rgba(255, 141, 168, 0.2) !important;
-  border-color: #ff8da8 !important;
+  background: transparent !important;
 }
 
 [data-theme="dark"] .btn-ghost {
-  color: #cbd5e1 !important;
+  color: #A8A8B3 !important;
 }
 
 [data-theme="dark"] .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #FFFFFF !important;
 }
 
 [data-theme="dark"] footer {
-  background: linear-gradient(180deg, #121520 0%, #0e1118 100%) !important;
-  border-top-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: #121622;
+  background: rgba(18, 18, 26, 0.72) !important;
+  border-top-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: #3b2536;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #ff8da8;
+  background: #FF5E96;
 }
 
 [data-theme="dark"] .admin-dashboard-container {
-  background: #0e1118 !important;
+  background: #07070B !important;
 }
 
 [data-theme="dark"] .admin-top-nav {
-  background: #161b27 !important;
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(20, 20, 30, 0.78) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="dark"] .product-card-image-box {
-  background: linear-gradient(135deg, #201728 0%, #132032 100%) !important;
+  background: linear-gradient(135deg, rgba(38, 24, 44, 0.8) 0%, rgba(18, 30, 48, 0.8) 100%) !important;
 }
 
 [data-theme="dark"] .flash-sale-card {
-  background: rgba(26, 31, 46, 0.9) !important;
-  border-color: rgba(255, 180, 210, 0.18) !important;
+  background: rgba(30, 30, 42, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="dark"] .category-card-item {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 [data-theme="dark"] .badge-pink {
-  background: rgba(244, 63, 94, 0.18) !important;
-  color: #ff9bbb !important;
-  border-color: rgba(244, 63, 94, 0.35) !important;
+  background: rgba(255, 59, 127, 0.2) !important;
+  color: #FF85B0 !important;
+  border-color: rgba(255, 110, 160, 0.35) !important;
 }
 
 [data-theme="dark"] .badge-blue {
-  background: rgba(56, 189, 248, 0.18) !important;
-  color: #7ed4fc !important;
-  border-color: rgba(56, 189, 248, 0.35) !important;
+  background: rgba(10, 132, 255, 0.2) !important;
+  color: #64D2FF !important;
+  border-color: rgba(100, 210, 255, 0.35) !important;
 }
 
 /* Guest Auth Button in Navbar */
+.navbar-auth-btn {
+  background: var(--ios-glass-bg-elevated) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  border: 1px solid var(--ios-glass-border) !important;
+  box-shadow: var(--ios-glass-rim), 0 2px 10px rgba(18, 18, 30, 0.05) !important;
+}
+
 .navbar-auth-btn:hover {
-  border-color: var(--pink-400) !important;
+  border-color: rgba(255, 45, 117, 0.4) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(255, 141, 168, 0.28) !important;
+  box-shadow: 0 6px 18px rgba(255, 45, 117, 0.2) !important;
 }
 
 [data-theme="dark"] .navbar-auth-btn {
-  background: rgba(26, 32, 46, 0.92) !important;
-  border-color: rgba(255, 180, 210, 0.35) !important;
-  color: #f8fafc !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
+  background: rgba(38, 38, 52, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F5F5F7 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.4) !important;
 }
 
 [data-theme="dark"] .navbar-auth-btn:hover {
-  border-color: #ff8da8 !important;
-  box-shadow: 0 4px 18px rgba(255, 141, 168, 0.35) !important;
+  border-color: rgba(255, 110, 160, 0.5) !important;
+  box-shadow: 0 6px 20px rgba(255, 45, 117, 0.32) !important;
 }
 
-/* Comprehensive Dark Mode Component Surface & Contrast Fixes */
 [data-theme="dark"] .brand-title {
-  color: #f8fafc !important;
+  color: #F5F5F7 !important;
 }
 
+/* Dark Mode iOS 27 Floating Liquid Glass Tab Dock */
 [data-theme="dark"] .mobile-bottom-nav {
-  background: rgba(19, 23, 34, 0.96) !important;
-  border-top-color: rgba(255, 180, 210, 0.16) !important;
+  background: rgba(22, 22, 32, 0.74) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 16px 40px rgba(0, 0, 0, 0.65) !important;
 }
 
 [data-theme="dark"] .mobile-bottom-nav-btn {
-  color: #94a3b8 !important;
+  color: #9898A6 !important;
 }
 
-[data-theme="dark"] .mobile-bottom-nav-btn.is-active,
-[data-theme="dark"] .mobile-bottom-nav-btn:active {
-  color: #ff8da8 !important;
-  background: rgba(244, 63, 94, 0.18) !important;
+[data-theme="dark"] .mobile-bottom-nav-btn.is-active {
+  color: #FF5E96 !important;
+  background: rgba(255, 59, 127, 0.2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
+
+[data-theme="dark"] .mobile-sticky-atc-bar {
+  background: rgba(22, 22, 32, 0.84) !important;
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 [data-theme="dark"] .mobile-nav-drawer,
@@ -2544,11 +2807,10 @@ body.dark-theme {
 [data-theme="dark"] .checkout-section-card,
 [data-theme="dark"] .checkout-summary-card,
 [data-theme="dark"] .tracking-section-card,
-[data-theme="dark"] .beauty-concierge-drawer,
-[data-theme="dark"] .mobile-sticky-atc-bar {
-  background: #161b27 !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 180, 210, 0.18) !important;
+[data-theme="dark"] .beauty-concierge-drawer {
+  background: var(--ios-glass-bg-elevated) !important;
+  color: #F5F5F7 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 [data-theme="dark"] .flash-sale-main-card,
@@ -2557,14 +2819,15 @@ body.dark-theme {
 [data-theme="dark"] .review-wall-card,
 [data-theme="dark"] .ig-community-card,
 [data-theme="dark"] .faq-item-card,
+[data-theme="dark"] .faq-accordion-item,
+[data-theme="dark"] .faq-contact-card,
 [data-theme="dark"] .brand-trust-card,
+[data-theme="dark"] .trust-badge-card,
 [data-theme="dark"] .cart-item-card,
-[data-theme="dark"] .cart-drawer-header,
-[data-theme="dark"] .cart-drawer-body,
-[data-theme="dark"] .cart-drawer-footer {
-  background: #161b27 !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 180, 210, 0.16) !important;
+[data-theme="dark"] .product-card-container {
+  background: var(--ios-glass-bg) !important;
+  color: #F5F5F7 !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
 }
 
 [data-theme="dark"] .flash-sale-header-pill,
@@ -2573,51 +2836,46 @@ body.dark-theme {
 [data-theme="dark"] .load-more-card,
 [data-theme="dark"] .cart-drawer-milestones,
 [data-theme="dark"] .newsletter-input {
-  background: #1e2536 !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 180, 210, 0.22) !important;
+  background: rgba(34, 34, 46, 0.72) !important;
+  color: #F5F5F7 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 [data-theme="dark"] .routine-tab-btn:not(.active) {
-  background: #1a2030 !important;
-  color: #cbd5e1 !important;
-  border-color: rgba(255, 180, 210, 0.18) !important;
+  background: rgba(34, 34, 46, 0.68) !important;
+  color: #D4D4DC !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="dark"] .bundle-item-box {
-  background: #1c2233 !important;
-  border-color: rgba(255, 180, 210, 0.18) !important;
-}
-
-[data-theme="dark"] .product-card-container {
-  background: #161b27 !important;
-  border-color: rgba(255, 180, 210, 0.15) !important;
+  background: rgba(34, 34, 46, 0.66) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="dark"] .mobile-drawer-link-row {
-  color: #e2e8f0 !important;
+  color: #E4E4EC !important;
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-theme="dark"] .live-search-item {
-  color: #f8fafc !important;
+  color: #F5F5F7 !important;
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-theme="dark"] .live-search-item:hover {
-  background: rgba(255, 141, 168, 0.12) !important;
+  background: rgba(255, 59, 127, 0.15) !important;
 }
 
 [data-theme="dark"] .toast {
-  background: #181e2c !important;
-  color: #f8fafc !important;
+  background: rgba(28, 28, 38, 0.84) !important;
+  color: #F5F5F7 !important;
 }
 
 .footer-link-btn {
   background: none;
   border: none;
   padding: 0;
-  color: #706064;
+  color: var(--text-secondary);
   font-size: inherit;
   font-family: inherit;
   cursor: pointer;
@@ -2626,15 +2884,15 @@ body.dark-theme {
 }
 
 .footer-link-btn:hover {
-  color: #C73D62;
+  color: var(--ios-accent);
 }
 
 [data-theme="dark"] .footer-link-btn {
-  color: #94a3b8 !important;
+  color: #A8A8B3 !important;
 }
 
 [data-theme="dark"] .footer-link-btn:hover {
-  color: #ff8da8 !important;
+  color: #FF7AA8 !important;
 }
 
 /* Additional Modal & Admin Dark Mode Polish */
@@ -2646,41 +2904,41 @@ body.dark-theme {
 [data-theme="dark"] .trick-or-treat-card,
 [data-theme="dark"] .trick-or-treat-code-box,
 [data-theme="dark"] .policy-modal-card {
-  background: #161b27 !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 180, 210, 0.2) !important;
+  background: var(--ios-glass-bg-elevated) !important;
+  color: #F5F5F7 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 [data-theme="dark"] .auth-tab-strip,
 [data-theme="dark"] .profile-order-items-box,
 [data-theme="dark"] .quick-view-img-box {
-  background: #1e2536 !important;
-  border-color: rgba(255, 180, 210, 0.16) !important;
+  background: rgba(36, 36, 48, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="dark"] .auth-tab-btn {
-  color: #94a3b8 !important;
+  color: #A8A8B3 !important;
 }
 
 [data-theme="dark"] .auth-tab-btn.is-active {
-  background: #283248 !important;
-  color: #f8fafc !important;
+  background: rgba(58, 58, 74, 0.85) !important;
+  color: #FFFFFF !important;
 }
 
 [data-theme="dark"] .skin-quiz-option.is-active {
-  background: rgba(223, 94, 126, 0.18) !important;
-  border-color: #ff8da8 !important;
+  background: rgba(255, 59, 127, 0.2) !important;
+  border-color: #FF5E96 !important;
 }
 
 [data-theme="dark"] .admin-dashboard-container .glass-card {
-  background: #161b27 !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 180, 210, 0.16) !important;
+  background: var(--ios-glass-bg) !important;
+  color: #F5F5F7 !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
 }
 
 [data-theme="dark"] .admin-dashboard-container table thead tr {
-  background: #1e2536 !important;
-  color: #cbd5e1 !important;
+  background: rgba(36, 36, 48, 0.72) !important;
+  color: #D4D4DC !important;
   border-bottom-color: rgba(255, 255, 255, 0.1) !important;
 }
 
@@ -2690,20 +2948,20 @@ body.dark-theme {
 
 [data-theme="dark"] .admin-dashboard-container td,
 [data-theme="dark"] .admin-dashboard-container th {
-  color: #e2e8f0;
+  color: #E4E4EC;
 }
 
 /* Dedicated Member Page Dark Mode & Mobile Tweaks */
 [data-theme="dark"] .member-topbar {
-  background: rgba(19, 23, 34, 0.94) !important;
-  border-bottom-color: rgba(255, 180, 210, 0.16) !important;
+  background: rgba(18, 18, 26, 0.72) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="dark"] .member-stat-card,
 [data-theme="dark"] .member-tier-card {
-  background: #161b27 !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 180, 210, 0.18) !important;
+  background: var(--ios-glass-bg) !important;
+  color: #F5F5F7 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 .member-tabs-scroll::-webkit-scrollbar {

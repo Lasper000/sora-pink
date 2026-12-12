@@ -11,25 +11,25 @@ interface TrustBadgeItem {
 export const BrandTrustBadges: React.FC = () => {
   const badges: TrustBadgeItem[] = [
     {
-      icon: <Sparkles size={18} color="#C73D62" />,
+      icon: <Sparkles size={18} color="var(--ios-accent)" />,
       tag: 'CLEAN FORMULA',
       title: 'สูตรอ่อนโยน Clean & Gentle',
       subtitle: 'ปราศจากแอลกอฮอล์ พาราเบน และสารอันตราย 0%',
     },
     {
-      icon: <Heart size={18} color="#C73D62" />,
+      icon: <Heart size={18} color="var(--ios-accent)" />,
       tag: 'ETHICAL BEAUTY',
       title: 'Cruelty-Free & Vegan',
       subtitle: 'ไม่ทดลองกับสัตว์ สารสกัดจากธรรมชาติและออร์แกนิก',
     },
     {
-      icon: <ShieldCheck size={18} color="#C73D62" />,
+      icon: <ShieldCheck size={18} color="var(--ios-accent)" />,
       tag: 'DERMA TESTED',
       title: 'Dermatologist Verified',
       subtitle: 'ผ่านการทดสอบโดยแพทย์ผิวหนัง สำหรับผิวแพ้ง่าย',
     },
     {
-      icon: <Truck size={18} color="#C73D62" />,
+      icon: <Truck size={18} color="var(--ios-accent)" />,
       tag: 'COMPLIMENTARY',
       title: 'จัดส่งด่วนฟรี ฿500+',
       subtitle: 'แพ็กเกจจิ้งพรีเมียม จัดส่งไว 1-2 วัน พร้อมรับประกัน',
@@ -45,15 +45,12 @@ export const BrandTrustBadges: React.FC = () => {
               key={index}
               className="trust-badge-card"
               style={{
-                background: '#FFFFFF',
-                border: '1px solid rgba(222, 83, 119, 0.14)',
-                borderRadius: '20px',
+                borderRadius: '24px',
                 padding: '1.25rem 1.35rem',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: '0.9rem',
-                transition: 'all 0.25s ease',
-                boxShadow: '0 4px 16px rgba(216, 74, 110, 0.05)',
+                transition: 'all 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
               <div
@@ -61,9 +58,10 @@ export const BrandTrustBadges: React.FC = () => {
                 style={{
                   width: '42px',
                   height: '42px',
-                  borderRadius: '50%',
-                  background: '#FFF0F4',
-                  border: '1px solid #FAD1DC',
+                  borderRadius: '14px',
+                  background: 'var(--ios-accent-soft)',
+                  border: '1px solid var(--ios-glass-border)',
+                  boxShadow: 'var(--ios-glass-rim)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -77,11 +75,11 @@ export const BrandTrustBadges: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
                   <span
                     style={{
-                      fontSize: '0.62rem',
+                      fontSize: '0.64rem',
                       fontWeight: 700,
-                      letterSpacing: '0.12em',
+                      letterSpacing: '0.1em',
                       textTransform: 'uppercase',
-                      color: '#C73D62',
+                      color: 'var(--ios-accent-deep)',
                     }}
                   >
                     {item.tag}
@@ -156,12 +154,12 @@ export const BrandTrustBadges: React.FC = () => {
           }
         }
         [data-theme="dark"] .trust-badge-card {
-          background: #1D1A1C !important;
-          border-color: rgba(255, 255, 255, 0.08) !important;
+          background: var(--ios-glass-bg) !important;
+          border-color: var(--ios-glass-border) !important;
         }
         [data-theme="dark"] .trust-badge-icon-box {
-          background: #282225 !important;
-          border-color: rgba(255, 255, 255, 0.1) !important;
+          background: var(--ios-accent-soft) !important;
+          border-color: rgba(255, 255, 255, 0.14) !important;
         }
       `}</style>
     </section>

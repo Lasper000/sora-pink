@@ -51,12 +51,9 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
     <div
       className="glass-card product-filter-card"
       style={{
-        padding: '1.75rem',
-        borderRadius: '24px',
-        marginBottom: '2.5rem',
-        background: '#FFFFFF',
-        border: '1px solid rgba(222, 83, 119, 0.16)',
-        boxShadow: '0 6px 24px rgba(216, 74, 110, 0.05)',
+        padding: '1.65rem',
+        borderRadius: '28px',
+        marginBottom: '2.25rem',
         width: '100%',
         boxSizing: 'border-box',
       }}

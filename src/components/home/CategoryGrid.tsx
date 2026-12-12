@@ -23,17 +23,17 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              color: '#8C2E41',
+              color: 'var(--ios-accent-deep)',
               fontSize: '0.72rem',
-              fontWeight: 600,
+              fontWeight: 700,
               textTransform: 'uppercase',
-              letterSpacing: '0.14em',
+              letterSpacing: '0.12em',
               marginBottom: '0.4rem',
             }}
           >
-            <Sparkles size={13} color="#C5A880" /> คอลเลกชันตามหมวดหมู่
+            <Sparkles size={13} color="var(--ios-accent)" /> คอลเลกชันตามหมวดหมู่
           </div>
-          <h2 className="font-serif" style={{ fontSize: '2.2rem', fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '0.01em' }}>
+          <h2 className="font-serif" style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>
             Curated Beauty Collections
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', maxWidth: '520px', margin: '0 auto' }}>
@@ -106,13 +106,15 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
                   <span
                     className="category-card-badge"
                     style={{
-                      background: isSelected ? 'linear-gradient(135deg, #DF5E7E, #C73D62)' : 'rgba(255, 255, 255, 0.28)',
+                      background: isSelected ? 'var(--ios-accent-gradient)' : 'rgba(255, 255, 255, 0.24)',
                       color: '#FFFFFF',
-                      backdropFilter: 'blur(4px)',
-                      padding: '3px 10px',
+                      backdropFilter: 'blur(16px) saturate(180%)',
+                      WebkitBackdropFilter: 'blur(16px) saturate(180%)',
+                      border: '1px solid rgba(255, 255, 255, 0.35)',
+                      padding: '3px 11px',
                       borderRadius: '9999px',
                       fontSize: '0.68rem',
-                      fontWeight: 600,
+                      fontWeight: 700,
                       letterSpacing: '0.04em',
                       textTransform: 'uppercase',
                       display: 'inline-block',

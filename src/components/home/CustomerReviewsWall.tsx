@@ -126,18 +126,18 @@ export const CustomerReviewsWall: React.FC = () => {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              color: '#F43F5E',
-              fontSize: '0.85rem',
+              color: 'var(--ios-accent-deep)',
+              fontSize: '0.74rem',
               fontWeight: 700,
               textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              marginBottom: '0.35rem',
+              letterSpacing: '0.12em',
+              marginBottom: '0.4rem',
             }}
           >
-            <MessageCircleHeart size={16} /> REAL LOVE & REVIEWS
+            <MessageCircleHeart size={15} color="var(--ios-accent)" /> REAL LOVE & REVIEWS
           </div>
-          <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-            เสียงการันตีจาก <span style={{ color: '#E11D48' }}>ผู้ใช้จริงกว่า 10,000+ คน</span>
+          <h2 className="font-serif" style={{ fontSize: '2.05rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+            เสียงการันตีจาก <span style={{ color: 'var(--ios-accent)' }}>ผู้ใช้จริงกว่า 10,000+ คน</span>
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', maxWidth: '580px', margin: '0 auto' }}>
             ความประทับใจจริงจากลูกค้าที่สัมผัสผลลัพธ์ผิวสวยสุขภาพดีในแบบฉบับ Sora Pink

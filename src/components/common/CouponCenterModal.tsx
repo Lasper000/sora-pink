@@ -96,8 +96,7 @@ export const CouponCenterModal: React.FC<CouponCenterModalProps> = ({
         style={{
           maxWidth: '720px',
           width: '100%',
-          borderRadius: '24px',
-          background: 'linear-gradient(180deg, #FFFFFF 0%, #FFF8FA 100%)',
+          borderRadius: '30px',
           maxHeight: '88vh',
           display: 'flex',
           flexDirection: 'column',
@@ -682,7 +681,11 @@ export const CouponCenterModal: React.FC<CouponCenterModalProps> = ({
           bottom: -7px;
         }
         [data-theme="dark"] .coupon-modal-content {
-          background: linear-gradient(180deg, #161b27 0%, #111520 100%) !important;
+          background: var(--ios-glass-bg-elevated) !important;
+        }
+        .coupon-ticket-stub::before,
+        .coupon-ticket-stub::after {
+          background: var(--canvas) !important;
         }
         [data-theme="dark"] .coupon-ticket-stub::before,
         [data-theme="dark"] .coupon-ticket-stub::after {

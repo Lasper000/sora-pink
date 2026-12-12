@@ -35,42 +35,42 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
           onClick={() => setIsOpen(!isOpen)}
           className="beauty-concierge-fab"
           style={{
-            width: '56px',
-            height: '56px',
+            width: '54px',
+            height: '54px',
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, #FF6B8B 0%, #E11D48 100%)',
+            background: 'var(--ios-accent-gradient)',
             color: '#FFFFFF',
-            border: '2px solid rgba(255, 255, 255, 0.8)',
-            boxShadow: '0 8px 24px rgba(225, 29, 72, 0.4), 0 2px 6px rgba(0, 0, 0, 0.1)',
+            border: '1.5px solid rgba(255, 255, 255, 0.55)',
+            boxShadow: 'inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 12px 30px rgba(255, 45, 117, 0.38)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            transition: 'transform 0.3s ease',
+            transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.08)')}
+          onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.07)')}
           onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
           title="Sora Pink VIP Concierge"
         >
-          {isOpen ? <X size={24} /> : <Sparkles size={24} className="animate-pulse" />}
+          {isOpen ? <X size={23} /> : <Sparkles size={23} className="animate-pulse" />}
           {/* Notification dot */}
           <span
             style={{
               position: 'absolute',
               top: '2px',
               right: '2px',
-              width: '14px',
-              height: '14px',
-              background: '#10B981',
+              width: '13px',
+              height: '13px',
+              background: '#34C759',
               borderRadius: '50%',
-              border: '2px solid #FFFFFF',
+              border: '2px solid rgba(255, 255, 255, 0.95)',
             }}
           />
         </button>
       </div>
 
-      {/* Floating Concierge Drawer / Popup */}
+      {/* Floating Concierge Drawer / Popup — iOS 27 Liquid Glass Popover */}
       {isOpen && (
         <div
           className="glass-card animate-pop beauty-concierge-drawer"
@@ -82,19 +82,16 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
             width: '320px',
             maxWidth: 'calc(100vw - 32px)',
             boxSizing: 'border-box',
-            background: '#FFFFFF',
-            borderRadius: '24px',
-            boxShadow: '0 16px 40px rgba(0, 0, 0, 0.18)',
-            border: '1.5px solid rgba(255, 209, 220, 0.8)',
+            borderRadius: '28px',
             overflow: 'hidden',
           }}
         >
           {/* Header */}
           <div
             style={{
-              background: 'linear-gradient(135deg, #FFF0F3 0%, #FFE4E8 100%)',
-              padding: '1.2rem',
-              borderBottom: '1px solid rgba(255, 209, 220, 0.5)',
+              background: 'var(--ios-accent-soft)',
+              padding: '1.15rem 1.2rem',
+              borderBottom: '1px solid var(--ios-glass-stroke)',
               display: 'flex',
               alignItems: 'center',
               gap: '0.75rem',
@@ -104,29 +101,29 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
               style={{
                 width: '40px',
                 height: '40px',
-                borderRadius: '50%',
-                background: '#E11D48',
+                borderRadius: '14px',
+                background: 'var(--ios-accent-gradient)',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(225, 29, 72, 0.3)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px rgba(255, 45, 117, 0.3)',
               }}
             >
-              <Sparkles size={20} />
+              <Sparkles size={19} />
             </div>
             <div>
-              <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: '#881337' }}>
+              <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 Sora Beauty Concierge
               </h4>
-              <span style={{ fontSize: '0.72rem', color: '#BE123C', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--ios-accent-deep)', fontWeight: 600 }}>
                 ผู้ช่วยผิวสวย & สิทธิพิเศษ VIP ✨
               </span>
             </div>
           </div>
 
           {/* Quick Menu Actions */}
-          <div style={{ padding: '0.75rem' }}>
+          <div style={{ padding: '0.7rem' }}>
             {/* Action 1: Skin Quiz */}
             <button
               onClick={() => {
@@ -139,8 +136,8 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '0.75rem 0.85rem',
-                borderRadius: '14px',
+                padding: '0.72rem 0.85rem',
+                borderRadius: '16px',
                 background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
@@ -148,18 +145,18 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
                 transition: 'background 0.2s',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <div style={{ background: '#EFF6FF', color: '#1D4ED8', padding: '6px', borderRadius: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                <div style={{ background: 'rgba(0, 122, 255, 0.12)', color: 'var(--ios-blue)', padding: '7px', borderRadius: '12px' }}>
                   <Compass size={17} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1F2937' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     แบบทดสอบตรวจสภาพผิว
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#6B7280' }}>หาเซ็ตสกินแคร์ที่เหมาะกับคุณ</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>หาเซ็ตสกินแคร์ที่เหมาะกับคุณ</div>
                 </div>
               </div>
-              <ChevronRight size={15} color="#9CA3AF" />
+              <ChevronRight size={15} color="var(--text-muted)" />
             </button>
 
             {/* Action 2: Track Orders */}
@@ -174,8 +171,8 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '0.75rem 0.85rem',
-                borderRadius: '14px',
+                padding: '0.72rem 0.85rem',
+                borderRadius: '16px',
                 background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
@@ -183,18 +180,18 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
                 transition: 'background 0.2s',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <div style={{ background: '#ECFDF5', color: '#059669', padding: '6px', borderRadius: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                <div style={{ background: 'rgba(52, 199, 89, 0.14)', color: 'var(--ios-green)', padding: '7px', borderRadius: '12px' }}>
                   <Package size={17} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1F2937' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     ติดตามสถานะพัสดุ
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#6B7280' }}>ดูเลขพัสดุ & ประวัติคำสั่งซื้อ</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>ดูเลขพัสดุ & ประวัติคำสั่งซื้อ</div>
                 </div>
               </div>
-              <ChevronRight size={15} color="#9CA3AF" />
+              <ChevronRight size={15} color="var(--text-muted)" />
             </button>
 
             {/* Action 3: Secret Promo Code */}
@@ -206,8 +203,8 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '0.75rem 0.85rem',
-                borderRadius: '14px',
+                padding: '0.72rem 0.85rem',
+                borderRadius: '16px',
                 background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
@@ -215,18 +212,18 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
                 transition: 'background 0.2s',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <div style={{ background: '#FFF1F2', color: '#E11D48', padding: '6px', borderRadius: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                <div style={{ background: 'var(--ios-accent-soft)', color: 'var(--ios-accent)', padding: '7px', borderRadius: '12px' }}>
                   <Gift size={17} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1F2937' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     โค้ดลับลด 20% (GLOW20)
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#6B7280' }}>คลิกเพื่อก็อปปี้โค้ดนำไปใช้</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>คลิกเพื่อก็อปปี้โค้ดนำไปใช้</div>
                 </div>
               </div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#E11D48', background: '#FFE4E8', padding: '2px 8px', borderRadius: '9999px' }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--ios-accent-deep)', background: 'var(--ios-accent-soft)', padding: '3px 9px', borderRadius: '9999px' }}>
                 คัดลอก
               </span>
             </button>
@@ -236,17 +233,17 @@ export const BeautyConciergeFloat: React.FC<BeautyConciergeFloatProps> = ({
               style={{
                 margin: '0.5rem 0 0.2rem 0',
                 padding: '0.7rem 0.85rem',
-                background: '#F8FAFC',
-                borderRadius: '14px',
+                background: 'var(--ios-glass-recessed)',
+                borderRadius: '16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 fontSize: '0.75rem',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
                 <MessageCircle size={15} color="#06C755" />
-                <span>ปรึกษาบิวตี้แอดมิน: <strong>@sorapink</strong></span>
+                <span>ปรึกษาบิวตี้แอดมิน: <strong style={{ color: 'var(--text-primary)' }}>@sorapink</strong></span>
               </div>
               <span style={{ color: '#06C755', fontWeight: 700 }}>ออนไลน์ 24h</span>
             </div>

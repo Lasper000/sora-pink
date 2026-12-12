@@ -272,17 +272,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        background: '#F8FAFC',
+        background: 'var(--canvas)',
         zIndex: 1200,
         overflowY: 'auto',
       }}
     >
-      {/* Top Navbar */}
+      {/* Top Navbar — iPadOS / macOS 27 Liquid Glass Bar */}
       <div
         className="admin-top-nav"
         style={{
-          background: '#FFFFFF',
-          borderBottom: '1px solid #E2E8F0',
+          background: 'var(--ios-glass-bg-elevated)',
+          backdropFilter: 'blur(32px) saturate(200%)',
+          WebkitBackdropFilter: 'blur(32px) saturate(200%)',
+          borderBottom: '1px solid var(--ios-glass-border)',
+          boxShadow: 'var(--ios-glass-rim), 0 6px 24px rgba(18, 18, 30, 0.05)',
           padding: '1rem 2rem',
           display: 'flex',
           justifyContent: 'space-between',

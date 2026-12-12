@@ -311,30 +311,30 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
       <div
         className="modal-content modal-content-lg"
         onClick={(e) => e.stopPropagation()}
-        style={{ padding: '2rem', borderRadius: '28px' }}
+        style={{ padding: '2rem', borderRadius: '32px' }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid rgba(222, 83, 119, 0.12)', paddingBottom: '1.15rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid var(--ios-glass-stroke)', paddingBottom: '1.15rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
             <div
               style={{
                 width: 44,
                 height: 44,
                 borderRadius: '14px',
-                background: 'linear-gradient(135deg, #DF5E7E 0%, #C73D62 100%)',
+                background: 'var(--ios-accent-gradient)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#FFFFFF',
-                boxShadow: '0 4px 14px rgba(223, 94, 126, 0.28)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 18px rgba(255, 45, 117, 0.3)',
               }}
             >
               <Package size={20} />
             </div>
             <div>
-              <h3 className="font-serif" style={{ fontSize: '1.35rem', fontWeight: 700, color: '#2C2224', margin: 0 }}>
+              <h3 className="font-serif" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
                 {step === 'form' ? 'Checkout & Shipping' : 'ส่งคำสั่งซื้อเรียบร้อยแล้ว!'}
               </h3>
-              <p style={{ fontSize: '0.78rem', color: '#706064', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '2px 0 0 0' }}>
                 {step === 'form' ? 'ขั้นตอนสุดท้ายเพื่อยืนยันคำสั่งซื้อสกินแคร์ที่คุณชื่นชอบ' : 'อยู่ระหว่างรอแอดมินตรวจสอบและยืนยันคำสั่งซื้อของคุณ'}
               </p>
             </div>
@@ -552,24 +552,24 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
 
               {/* Right Column: Payment Method & Review */}
               <div>
-                <h4 style={{ fontSize: '0.92rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1rem', color: '#2C2224', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <CreditCard size={16} color="#DF5E7E" /> เลือกช่องทางการชำระเงิน
+                <h4 style={{ fontSize: '0.92rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <CreditCard size={16} color="var(--ios-accent)" /> เลือกช่องทางการชำระเงิน
                 </h4>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.5rem' }}>
                   {/* PromptPay */}
                   <label
+                    className="checkout-section-card"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.75rem',
-                      padding: '0.85rem 1.15rem',
-                      borderRadius: '18px',
-                      border: paymentMethod === 'promptpay' ? '1.5px solid #DF5E7E' : '1px solid rgba(222, 83, 119, 0.15)',
-                      background: paymentMethod === 'promptpay' ? '#FFF5F8' : '#FFFFFF',
-                      boxShadow: paymentMethod === 'promptpay' ? '0 2px 8px rgba(223, 94, 126, 0.12)' : 'none',
+                      padding: '0.9rem 1.15rem',
+                      borderRadius: '20px',
+                      border: paymentMethod === 'promptpay' ? '1.5px solid var(--ios-accent)' : '1px solid var(--ios-glass-border)',
+                      background: paymentMethod === 'promptpay' ? 'var(--ios-accent-soft)' : 'var(--ios-glass-bg)',
                       cursor: 'pointer',
-                      transition: 'all 0.2s ease',
+                      transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                   >
                     <input
@@ -578,13 +578,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                       value="promptpay"
                       checked={paymentMethod === 'promptpay'}
                       onChange={() => setPaymentMethod('promptpay')}
-                      style={{ accentColor: '#DF5E7E' }}
+                      style={{ accentColor: 'var(--ios-accent)' }}
                     />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#2C2224', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <QrCode size={16} color="#DF5E7E" /> พร้อมเพย์ (PromptPay QR) - แนะนำ
+                      <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <QrCode size={16} color="var(--ios-accent)" /> พร้อมเพย์ (PromptPay QR) - แนะนำ
                       </div>
-                      <div style={{ fontSize: '0.76rem', color: '#706064' }}>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                         สแกน QR Code ผ่านแอปธนาคารได้ทุกธนาคาร ยอดเงินเข้าทันที
                       </div>
                     </div>
@@ -597,10 +597,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                       alignItems: 'center',
                       gap: '0.75rem',
                       padding: '0.85rem 1.15rem',
-                      borderRadius: '18px',
-                      border: '1px dashed rgba(148, 163, 184, 0.45)',
-                      background: '#F8FAFC',
-                      opacity: 0.78,
+                      borderRadius: '20px',
+                      border: '1px dashed var(--ios-glass-stroke)',
+                      background: 'var(--ios-glass-recessed)',
+                      opacity: 0.72,
                       cursor: 'not-allowed',
                     }}
                     title="กำลังเชื่อมต่อระบบชำระผ่านบัตรอัตโนมัติ กรุณาเลือกพร้อมเพย์ QR หรือเก็บเงินปลายทาง (COD)"
@@ -614,13 +614,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                       readOnly
                     />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: '0.86rem', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                        <CreditCard size={16} color="#94A3B8" /> บัตรเครดิต / เดบิต (VISA / Mastercard)
+                      <div style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <CreditCard size={16} color="var(--text-muted)" /> บัตรเครดิต / เดบิต (VISA / Mastercard)
                         <span
                           style={{
                             fontSize: '0.66rem',
-                            background: '#E2E8F0',
-                            color: '#475569',
+                            background: 'var(--ios-glass-recessed)',
+                            color: 'var(--text-secondary)',
                             padding: '1px 8px',
                             borderRadius: '9999px',
                             fontWeight: 700,
@@ -629,7 +629,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                           เร็วๆ นี้
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                         กำลังเปิดใช้งานระบบตัดบัตรอัตโนมัติ • แนะนำสแกน PromptPay QR หรือ COD
                       </div>
                     </div>
@@ -637,17 +637,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
 
                   {/* Cash on Delivery */}
                   <label
+                    className="checkout-section-card"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.75rem',
-                      padding: '0.85rem 1.15rem',
-                      borderRadius: '18px',
-                      border: paymentMethod === 'cod' ? '1.5px solid #DF5E7E' : '1px solid rgba(222, 83, 119, 0.15)',
-                      background: paymentMethod === 'cod' ? '#FFF5F8' : '#FFFFFF',
-                      boxShadow: paymentMethod === 'cod' ? '0 2px 8px rgba(223, 94, 126, 0.12)' : 'none',
+                      padding: '0.9rem 1.15rem',
+                      borderRadius: '20px',
+                      border: paymentMethod === 'cod' ? '1.5px solid var(--ios-accent)' : '1px solid var(--ios-glass-border)',
+                      background: paymentMethod === 'cod' ? 'var(--ios-accent-soft)' : 'var(--ios-glass-bg)',
                       cursor: 'pointer',
-                      transition: 'all 0.2s ease',
+                      transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                   >
                     <input
@@ -656,13 +656,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
                       value="cod"
                       checked={paymentMethod === 'cod'}
                       onChange={() => setPaymentMethod('cod')}
-                      style={{ accentColor: '#DF5E7E' }}
+                      style={{ accentColor: 'var(--ios-accent)' }}
                     />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#2C2224', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Truck size={16} color="#706064" /> ชำระเงินปลายทาง (COD)
+                      <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <Truck size={16} color="var(--text-secondary)" /> ชำระเงินปลายทาง (COD)
                       </div>
-                      <div style={{ fontSize: '0.76rem', color: '#706064' }}>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                         ชำระเงินสดกับเจ้าหน้าที่จัดส่งพัสดุเมื่อได้รับของ
                       </div>
                     </div>

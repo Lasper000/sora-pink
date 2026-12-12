@@ -43,11 +43,8 @@ export const FlashSale: React.FC<FlashSaleProps> = ({ products, onSelectProduct 
         <div
           className="glass-card flash-sale-main-card"
           style={{
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFDFE 100%)',
-            borderRadius: '26px',
+            borderRadius: '30px',
             padding: '2.25rem 2rem',
-            border: '1px solid rgba(222, 83, 119, 0.16)',
-            boxShadow: '0 8px 30px rgba(216, 74, 110, 0.06)',
           }}
         >
           {/* Header with Countdown */}
@@ -60,7 +57,7 @@ export const FlashSale: React.FC<FlashSaleProps> = ({ products, onSelectProduct 
               alignItems: 'center',
               gap: '1.25rem',
               marginBottom: '2rem',
-              borderBottom: '1px solid rgba(222, 83, 119, 0.12)',
+              borderBottom: '1px solid var(--ios-glass-stroke)',
               paddingBottom: '1.5rem',
             }}
           >
@@ -70,13 +67,13 @@ export const FlashSale: React.FC<FlashSaleProps> = ({ products, onSelectProduct 
                   width: 48,
                   height: 48,
                   borderRadius: '16px',
-                  background: 'linear-gradient(135deg, #FFF0F4 0%, #FEE2E8 100%)',
-                  border: '1px solid #FAD1DC',
+                  background: 'var(--ios-accent-soft)',
+                  border: '1px solid var(--ios-glass-border)',
+                  boxShadow: 'var(--ios-glass-rim)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#C73D62',
-                  boxShadow: '0 4px 14px rgba(216, 74, 110, 0.12)',
+                  color: 'var(--ios-accent)',
                 }}
               >
                 <Flame size={22} />
@@ -86,9 +83,9 @@ export const FlashSale: React.FC<FlashSaleProps> = ({ products, onSelectProduct 
                   style={{
                     fontSize: '0.68rem',
                     fontWeight: 700,
-                    letterSpacing: '0.16em',
+                    letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: '#C73D62',
+                    color: 'var(--ios-accent-deep)',
                     marginBottom: '0.2rem',
                   }}
                 >
@@ -100,7 +97,7 @@ export const FlashSale: React.FC<FlashSaleProps> = ({ products, onSelectProduct 
                     fontSize: '1.65rem',
                     fontWeight: 700,
                     color: 'var(--text-primary)',
-                    letterSpacing: '-0.01em',
+                    letterSpacing: '-0.025em',
                     lineHeight: 1.2,
                   }}
                 >
@@ -109,26 +106,28 @@ export const FlashSale: React.FC<FlashSaleProps> = ({ products, onSelectProduct 
               </div>
             </div>
 
-            {/* Live Timer Boxes - Luminous Rose Petal Style */}
+            {/* Live Timer Pill — iOS 27 Glass Capsule */}
             <div
+              className="flash-sale-header-pill"
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.75rem',
-                background: '#FFF5F8',
-                padding: '0.5rem 1.15rem',
+                background: 'var(--ios-glass-recessed)',
+                padding: '0.48rem 1.1rem',
                 borderRadius: '9999px',
-                border: '1px solid #FAD1DC',
+                border: '1px solid var(--ios-glass-border)',
+                boxShadow: 'var(--ios-glass-rim)',
               }}
             >
-              <Clock size={16} color="#C73D62" />
+              <Clock size={16} color="var(--ios-accent)" />
               <span
                 style={{
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
                   textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  color: '#706064',
+                  letterSpacing: '0.06em',
+                  color: 'var(--text-secondary)',
                 }}
               >
                 Time Remaining
@@ -136,7 +135,7 @@ export const FlashSale: React.FC<FlashSaleProps> = ({ products, onSelectProduct 
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                 <span
                   style={{
-                    background: 'linear-gradient(135deg, #DF5E7E 0%, #C73D62 100%)',
+                    background: 'var(--ios-accent-gradient)',
                     color: '#FFFFFF',
                     borderRadius: '10px',
                     padding: '3px 8px',

@@ -44,133 +44,141 @@ export const Footer: React.FC<FooterProps> = ({
   return (
     <footer
       style={{
-        background: 'linear-gradient(180deg, #FFFFFF 0%, #FDF5F7 100%)',
-        color: '#2C2224',
-        borderTop: '1px solid rgba(222, 83, 119, 0.15)',
+        color: 'var(--text-primary)',
         marginTop: '5rem',
-        paddingTop: '4rem',
-        paddingBottom: '2.5rem',
+        paddingTop: '3.75rem',
+        paddingBottom: 'calc(2.75rem + env(safe-area-inset-bottom, 0px))',
       }}
     >
       <div className="container">
-        {/* Editorial Guarantees Ribbon */}
+        {/* Editorial Guarantees Ribbon — iOS 27 Squircle Glass Tiles */}
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '2rem',
-            paddingBottom: '3rem',
-            borderBottom: '1px solid rgba(222, 83, 119, 0.12)',
-            marginBottom: '3.5rem',
+            gap: '1.75rem',
+            paddingBottom: '2.75rem',
+            borderBottom: '1px solid var(--ios-glass-stroke)',
+            marginBottom: '3.25rem',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
             <div
               style={{
-                width: 46,
-                height: 46,
-                borderRadius: '50%',
-                background: '#FFF0F4',
-                border: '1px solid #FAD1DC',
+                width: 44,
+                height: 44,
+                borderRadius: '14px',
+                background: 'var(--ios-accent-soft)',
+                border: '1px solid var(--ios-glass-border)',
+                boxShadow: 'var(--ios-glass-rim)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#C73D62',
+                color: 'var(--ios-accent)',
+                flexShrink: 0,
               }}
             >
               <ShieldCheck size={20} />
             </div>
             <div>
-              <h5 style={{ fontWeight: 600, fontSize: '0.92rem', color: '#2C2224', letterSpacing: '0.02em' }}>100% Guaranteed Authentic</h5>
-              <p style={{ fontSize: '0.78rem', color: '#706064' }}>คัดสรรจากห้องแล็บและแบรนด์ชั้นนำ</p>
+              <h5 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>100% Guaranteed Authentic</h5>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>คัดสรรจากห้องแล็บและแบรนด์ชั้นนำ</p>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
             <div
               style={{
-                width: 46,
-                height: 46,
-                borderRadius: '50%',
-                background: '#FFF0F4',
-                border: '1px solid #FAD1DC',
+                width: 44,
+                height: 44,
+                borderRadius: '14px',
+                background: 'var(--ios-accent-soft)',
+                border: '1px solid var(--ios-glass-border)',
+                boxShadow: 'var(--ios-glass-rim)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#C73D62',
+                color: 'var(--ios-accent)',
+                flexShrink: 0,
               }}
             >
               <HeartHandshake size={20} />
             </div>
             <div>
-              <h5 style={{ fontWeight: 600, fontSize: '0.92rem', color: '#2C2224', letterSpacing: '0.02em' }}>Dermatologist Tested</h5>
-              <p style={{ fontSize: '0.78rem', color: '#706064' }}>ปลอดภัยสำหรับผิวบอบบางแพ้ง่าย</p>
+              <h5 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>Dermatologist Tested</h5>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>ปลอดภัยสำหรับผิวบอบบางแพ้ง่าย</p>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
             <div
               style={{
-                width: 46,
-                height: 46,
-                borderRadius: '50%',
-                background: '#FFF0F4',
-                border: '1px solid #FAD1DC',
+                width: 44,
+                height: 44,
+                borderRadius: '14px',
+                background: 'var(--ios-accent-soft)',
+                border: '1px solid var(--ios-glass-border)',
+                boxShadow: 'var(--ios-glass-rim)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#C73D62',
+                color: 'var(--ios-accent)',
+                flexShrink: 0,
               }}
             >
               <Truck size={20} />
             </div>
             <div>
-              <h5 style={{ fontWeight: 600, fontSize: '0.92rem', color: '#2C2224', letterSpacing: '0.02em' }}>Complimentary Delivery</h5>
-              <p style={{ fontSize: '0.78rem', color: '#706064' }}>จัดส่งด่วนพิเศษฟรีเมื่อช้อปครบ ฿500</p>
+              <h5 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>Complimentary Delivery</h5>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>จัดส่งด่วนพิเศษฟรีเมื่อช้อปครบ ฿500</p>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
             <div
               style={{
-                width: 46,
-                height: 46,
-                borderRadius: '50%',
-                background: '#FFF0F4',
-                border: '1px solid #FAD1DC',
+                width: 44,
+                height: 44,
+                borderRadius: '14px',
+                background: 'var(--ios-accent-soft)',
+                border: '1px solid var(--ios-glass-border)',
+                boxShadow: 'var(--ios-glass-rim)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#C73D62',
+                color: 'var(--ios-accent)',
+                flexShrink: 0,
               }}
             >
               <Sparkles size={20} />
             </div>
             <div>
-              <h5 style={{ fontWeight: 600, fontSize: '0.92rem', color: '#2C2224', letterSpacing: '0.02em' }}>Clean & Gentle Formula</h5>
-              <p style={{ fontSize: '0.78rem', color: '#706064' }}>ปราศจากพาราเบนและสารระคายเคือง</p>
+              <h5 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>Clean & Gentle Formula</h5>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>ปราศจากพาราเบนและสารระคายเคือง</p>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
             <div
               style={{
-                width: 46,
-                height: 46,
-                borderRadius: '50%',
-                background: '#FFF0F4',
-                border: '1px solid #FAD1DC',
+                width: 44,
+                height: 44,
+                borderRadius: '14px',
+                background: 'var(--ios-accent-soft)',
+                border: '1px solid var(--ios-glass-border)',
+                boxShadow: 'var(--ios-glass-rim)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#C73D62',
+                color: 'var(--ios-accent)',
+                flexShrink: 0,
               }}
             >
               <RotateCcw size={20} />
             </div>
             <div>
-              <h5 style={{ fontWeight: 600, fontSize: '0.92rem', color: '#2C2224', letterSpacing: '0.02em' }}>Satisfaction Promise</h5>
-              <p style={{ fontSize: '0.78rem', color: '#706064' }}>การันตีเปลี่ยนสินค้าภายใน 7 วัน</p>
+              <h5 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>Satisfaction Promise</h5>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>การันตีเปลี่ยนสินค้าภายใน 7 วัน</p>
             </div>
           </div>
         </div>
@@ -228,7 +236,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </div>
               </div>
             </div>
-            <p style={{ fontSize: '0.85rem', color: '#706064', lineHeight: 1.8, marginBottom: '1.25rem' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.75, marginBottom: '1.25rem' }}>
               ห้องปฏิบัติการแห่งความงามที่หลอมรวมศิลปะชั้นสูงเข้ากับนวัตกรรมชีววิทยาผิวพรรณ รังสรรค์ผลิตภัณฑ์เพื่อผิวสว่างกระจ่างใสอย่างยั่งยืน
             </p>
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -237,15 +245,15 @@ export const Footer: React.FC<FooterProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  padding: '3px 10px',
+                  padding: '4px 11px',
                   borderRadius: '9999px',
-                  background: '#FFF0F4',
-                  border: '1px solid #FAD1DC',
-                  color: '#C73D62',
+                  background: 'var(--ios-accent-soft)',
+                  border: '1px solid var(--ios-glass-border)',
+                  color: 'var(--ios-accent-deep)',
                   fontSize: '0.68rem',
-                  letterSpacing: '0.08em',
+                  letterSpacing: '0.06em',
                   textTransform: 'uppercase',
-                  fontWeight: 600,
+                  fontWeight: 700,
                 }}
               >
                 Cruelty-Free
@@ -255,15 +263,15 @@ export const Footer: React.FC<FooterProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  padding: '3px 10px',
+                  padding: '4px 11px',
                   borderRadius: '9999px',
-                  background: '#FFF0F4',
-                  border: '1px solid #FAD1DC',
-                  color: '#C73D62',
+                  background: 'var(--ios-accent-soft)',
+                  border: '1px solid var(--ios-glass-border)',
+                  color: 'var(--ios-accent-deep)',
                   fontSize: '0.68rem',
-                  letterSpacing: '0.08em',
+                  letterSpacing: '0.06em',
                   textTransform: 'uppercase',
-                  fontWeight: 600,
+                  fontWeight: 700,
                 }}
               >
                 Clean Formulation
@@ -275,12 +283,12 @@ export const Footer: React.FC<FooterProps> = ({
           <div>
             <h5
               style={{
-                fontWeight: 600,
+                fontWeight: 700,
                 fontSize: '0.82rem',
                 textTransform: 'uppercase',
-                letterSpacing: '0.14em',
-                color: '#2C2224',
-                marginBottom: '1.25rem',
+                letterSpacing: '0.1em',
+                color: 'var(--text-primary)',
+                marginBottom: '1.15rem',
               }}
             >
               Collections
@@ -384,53 +392,40 @@ export const Footer: React.FC<FooterProps> = ({
           <div>
             <h5
               style={{
-                fontWeight: 600,
+                fontWeight: 700,
                 fontSize: '0.82rem',
                 textTransform: 'uppercase',
-                letterSpacing: '0.14em',
-                color: '#2C2224',
+                letterSpacing: '0.1em',
+                color: 'var(--text-primary)',
                 marginBottom: '0.5rem',
               }}
             >
               The Atelier Gazette
             </h5>
-            <p style={{ fontSize: '0.82rem', color: '#706064', marginBottom: '1.15rem', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '1.15rem', lineHeight: 1.6 }}>
               รับสิทธิพิเศษ ข่าวสารการเปิดตัวคอลเลกชันใหม่ และโค้ดส่วนลด ฿100 สำหรับคำสั่งซื้อแรก
             </p>
-            <form onSubmit={handleSubscribe} style={{ display: 'flex', gap: '0.4rem', minWidth: 0 }}>
+            <form onSubmit={handleSubscribe} style={{ display: 'flex', gap: '0.45rem', minWidth: 0 }}>
               <input
                 type="email"
                 required
                 placeholder="อีเมลของคุณ..."
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="newsletter-input"
+                className="newsletter-input form-input"
                 style={{
-                  fontSize: '0.82rem',
-                  borderRadius: '9999px',
-                  padding: '0.65rem 1.15rem',
-                  background: '#FFFFFF',
-                  border: '1px solid rgba(222, 83, 119, 0.25)',
-                  color: '#2C2224',
-                  outline: 'none',
+                  fontSize: '0.84rem',
+                  padding: '0.62rem 1.1rem',
                   flex: 1,
                   minWidth: 0,
                 }}
               />
               <button
                 type="submit"
+                className="btn btn-primary"
                 style={{
-                  padding: '0.65rem 1.25rem',
-                  borderRadius: '9999px',
-                  background: 'linear-gradient(135deg, #DF5E7E 0%, #C73D62 100%)',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 2px 8px rgba(223, 94, 126, 0.25)',
+                  padding: '0.62rem 1.15rem',
+                  flexShrink: 0,
                 }}
               >
                 {subscribed ? <Check size={16} /> : <Send size={15} />}
